@@ -62,6 +62,15 @@
         <Setter Property="CornerRadius" Value="{ThemeResource MkVibeBlockCorner}" />
     </Style>
 
+    <!-- Settings section header: Pixel font size 14 màu Accent (S2) -->
+    <Style x:Key="MkVibeSectionHeaderStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{ThemeResource MkVibePixelFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{ThemeResource MkVibeEmeraldBrush}" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
     <!-- Enchantment glint: overlay mỏng phủ lên card đã chọn -->
     <Style x:Key="MkVibeGlintStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource MkVibeGlintBrush}" />
