@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Vaz.WinUI.Helpers;
 using Vaz.WinUI.Messages;
 using Vaz.WinUI.ViewModels;
 
@@ -25,6 +26,71 @@ public sealed partial class InstancesPage : Page
     {
         base.OnNavigatedTo(e);
         _ = ViewModel.LoadCommand.ExecuteAsync(null);
+    }
+
+    /// <summary>
+    /// B1 Staggered Entrance: khi GridView load xong, mỗi card trượt lên + fade-in
+    /// với delay 40ms/card. Tôn trọng Reduce Motion + GPU tier.
+    /// </summary>
+    private void InstanceGrid_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not GridView gridView) return;
+        if (AppThemeManager.IsReduceMotion) return;
+
+        // Delay nhẹ để GridView render xong items
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            var index = 0;
+            foreach (var item in gridView.Items)
+            {
+                if (gridView.ContainerFromItem(item) is FrameworkElement container)
+                {
+                    UiAnimationHelper.RunStaggeredEntrance(container, delayMs: index * 40);
+                    index++;
+                    // Cap at 12 items to avoid excessive Storyboard allocations
+                    if (index >= 12) break;
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// B2 Card Hover Lift: attach hover animation cho mỗi card container.
+    /// </summary>
+    private void InstanceGrid_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.InRecycleQueue)
+        {
+            // Detach khi recycle để tránh leak
+            if (args.ItemContainer is FrameworkElement recycled)
+            {
+                recycled.PointerEntered -= Card_PointerEntered;
+                recycled.PointerExited -= Card_PointerExited;
+            }
+            return;
+        }
+
+        if (args.ItemContainer is FrameworkElement container)
+        {
+            container.PointerEntered += Card_PointerEntered;
+            container.PointerExited += Card_PointerExited;
+        }
+    }
+
+    private void Card_PointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && !AppThemeManager.IsReduceMotion)
+        {
+            UiAnimationHelper.AnimateCardHover(fe, isHovered: true);
+        }
+    }
+
+    private void Card_PointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && !AppThemeManager.IsReduceMotion)
+        {
+            UiAnimationHelper.AnimateCardHover(fe, isHovered: false);
+        }
     }
 
     private async void NewInstance_Click(object sender, RoutedEventArgs e)

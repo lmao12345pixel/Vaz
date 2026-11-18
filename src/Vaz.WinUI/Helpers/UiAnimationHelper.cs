@@ -747,50 +747,6 @@ public static class UiAnimationHelper
     #region Nhóm E: Feedback
 
     /// <summary>
-    /// E1 (Toast Slide-in): Toast trượt từ phải sang 60px (300ms), tự ẩn sau stayMs (mặc định 3s).
-    /// </summary>
-    public static async void AnimateToastNotification(FrameworkElement toast, double slideDistance = 60.0, int durationMs = 300, int stayMs = 3000)
-    {
-        if (toast == null) return;
-
-        var transform = EnsureTranslateTransform(toast);
-        transform.X = slideDistance;
-        toast.Opacity = 0.0;
-        toast.Visibility = Visibility.Visible;
-
-        var sbIn = new Storyboard();
-        var duration = new Duration(TimeSpan.FromMilliseconds(durationMs));
-
-        var animX = new DoubleAnimation { From = slideDistance, To = 0.0, Duration = duration, EasingFunction = EaseOutCubic };
-        Storyboard.SetTarget(animX, transform);
-        Storyboard.SetTargetProperty(animX, nameof(TranslateTransform.X));
-        sbIn.Children.Add(animX);
-
-        var animOp = new DoubleAnimation { From = 0.0, To = 1.0, Duration = duration, EasingFunction = EaseOutCubic };
-        Storyboard.SetTarget(animOp, toast);
-        Storyboard.SetTargetProperty(animOp, nameof(UIElement.Opacity));
-        sbIn.Children.Add(animOp);
-
-        sbIn.Begin();
-
-        await Task.Delay(stayMs);
-
-        var sbOut = new Storyboard();
-        var animXOut = new DoubleAnimation { From = 0.0, To = slideDistance, Duration = duration, EasingFunction = EaseOutCubic };
-        Storyboard.SetTarget(animXOut, transform);
-        Storyboard.SetTargetProperty(animXOut, nameof(TranslateTransform.X));
-        sbOut.Children.Add(animXOut);
-
-        var animOpOut = new DoubleAnimation { From = 1.0, To = 0.0, Duration = duration, EasingFunction = EaseOutCubic };
-        Storyboard.SetTarget(animOpOut, toast);
-        Storyboard.SetTargetProperty(animOpOut, nameof(UIElement.Opacity));
-        sbOut.Children.Add(animOpOut);
-
-        sbOut.Completed += (_, _) => toast.Visibility = Visibility.Collapsed;
-        sbOut.Begin();
-    }
-
-    /// <summary>
     /// E2 (Success Check Draw): Icon tích xanh ✓ nảy và hiện ra mượt mà (300ms).
     /// </summary>
     public static void AnimateSuccessCheckDraw(UIElement checkElement, int durationMs = 300)

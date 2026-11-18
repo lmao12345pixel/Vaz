@@ -21,6 +21,26 @@ public sealed partial class NotificationToast : UserControl
     private static readonly CubicEase EaseOutCubic = new() { EasingMode = EasingMode.EaseOut };
     private static readonly CubicEase EaseInCubic = new() { EasingMode = EasingMode.EaseIn };
 
+    /// <summary>
+    /// N1: tôn trọng giảm chuyển động của CẢ app (AppThemeManager.IsReduceMotion,
+    /// nạp từ GlobalSettings.ReduceMotion) LẪN hệ thống (UISettings.AnimationsEnabled).
+    /// Nếu một trong hai tắt animation → toast hiện/ẩn tức thì, không slide.
+    /// </summary>
+    private static bool ShouldReduceMotion()
+    {
+        if (AppThemeManager.IsReduceMotion) return true;
+
+        try
+        {
+            return !new Windows.UI.ViewManagement.UISettings().AnimationsEnabled;
+        }
+        catch
+        {
+            // UISettings có thể không khả dụng (unpackaged / quyền hạn chế) → giữ animation thường.
+            return false;
+        }
+    }
+
     public NotificationItem? Notification { get; private set; }
     public event Action<NotificationToast, NotificationItem>? DismissRequested;
 
@@ -57,20 +77,12 @@ public sealed partial class NotificationToast : UserControl
 
         UpdateGroupBadge();
         UpdateRichMedia();
-
-        var color = ParseColor(model.TypeColorHex);
-        var brush = new SolidColorBrush(color);
-
-        TypeColorBar.Background = brush;
-        TypeIcon.Glyph = model.IconGlyph;
-        TypeIcon.Foreground = brush;
-        ProgressBarFill.Fill = brush;
+        ApplyTypeVisuals(model);
 
         // Action 1
         if (model.HasAction1)
         {
             ActionButton1.Content = model.ActionLabel1;
-            ActionButton1.Foreground = brush;
             ActionButton1.Visibility = Visibility.Visible;
         }
         else
@@ -105,6 +117,22 @@ public sealed partial class NotificationToast : UserControl
         }
     }
 
+    /// <summary>
+    /// N1: áp lại icon + màu accent + màu nút action theo <see cref="NotificationItem.Type"/>.
+    /// Tách riêng để <see cref="OnNotificationPropertyChanged"/> gọi lại khi
+    /// NotificationService.CompleteProgress đổi Type (Progress → Success/Error).
+    /// </summary>
+    private void ApplyTypeVisuals(NotificationItem model)
+    {
+        var brush = new SolidColorBrush(ParseColor(model.TypeColorHex));
+
+        TypeColorBar.Background = brush;
+        TypeIcon.Glyph = model.IconGlyph;
+        TypeIcon.Foreground = brush;
+        ProgressBarFill.Fill = brush;
+        ActionButton1.Foreground = brush;
+    }
+
     private void OnNotificationPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (Notification == null) return;
@@ -113,13 +141,33 @@ public sealed partial class NotificationToast : UserControl
         {
             switch (e.PropertyName)
             {
+                case nameof(NotificationItem.Type):
+                    // CompleteProgress đổi Progress → Success/Error: cập nhật icon + màu.
+                    // (Trước N1 không có case này nên toast giữ nguyên icon tải/màu cyan.)
+                    ApplyTypeVisuals(Notification);
+                    break;
+
                 case nameof(NotificationItem.ProgressValue):
                     if (Notification.IsProgressMode)
                     {
                         ProgressBarFill.Visibility = Visibility.Visible;
                         ProgressScale.ScaleX = Math.Clamp(Notification.ProgressValue / 100.0, 0, 1.0);
                     }
+                    else
+                    {
+                        // ProgressValue = -1 → đã hoàn tất. Chuyển thanh ngang sang
+                        // chế độ đếm ngược tự ẩn (StartAutoDismissCountdown sẽ bật lại).
+                        StartAutoDismissCountdown();
+                    }
                     break;
+
+                case nameof(NotificationItem.IsSticky):
+                case nameof(NotificationItem.AutoDismissMs):
+                    // CompleteProgress gỡ sticky + set AutoDismissMs = 5000 → phải
+                    // khởi động lại timer, nếu không toast Progress bị kẹt vĩnh viễn.
+                    StartAutoDismissCountdown();
+                    break;
+
                 case nameof(NotificationItem.Message):
                     MessageTextBlock.Text = Notification.Message;
                     break;
@@ -168,6 +216,18 @@ public sealed partial class NotificationToast : UserControl
 
     public void AnimateIn()
     {
+        // N1: giảm chuyển động → hiện ngay, không slide/fade.
+        if (ShouldReduceMotion())
+        {
+            Opacity = 1.0;
+            ToastTranslate.X = 0.0;
+            if (Notification != null && !Notification.IsProgressMode)
+            {
+                StartAutoDismissCountdown();
+            }
+            return;
+        }
+
         Opacity = 0.0;
         ToastTranslate.X = 450.0;
 
@@ -207,6 +267,15 @@ public sealed partial class NotificationToast : UserControl
 
     private void StartAutoDismissCountdown()
     {
+        // N1: CompleteProgress đổi 4 property liên tiếp (Type, ProgressValue,
+        // IsSticky, AutoDismissMs) nên hàm này có thể được gọi nhiều lần.
+        // Phải huỷ timer/storyboard cũ trước, nếu không timer của lần gọi trước
+        // vẫn chạy và dismiss toast sớm hơn 5s.
+        _dismissTimer?.Stop();
+        _dismissTimer = null;
+        _progressStoryboard?.Stop();
+        _progressStoryboard = null;
+
         if (Notification == null || Notification.AutoDismissMs <= 0 || Notification.IsSticky)
         {
             // Sticky or manual-only
@@ -264,6 +333,13 @@ public sealed partial class NotificationToast : UserControl
 
     public async Task AnimateSlideOutAsync()
     {
+        // N1: giảm chuyển động → ẩn ngay, không chờ 250ms storyboard.
+        if (ShouldReduceMotion())
+        {
+            Opacity = 0.0;
+            return;
+        }
+
         var tcs = new TaskCompletionSource<bool>();
         var sb = UiAnimationHelper.RentStoryboard();
         var duration = new Duration(TimeSpan.FromMilliseconds(250));
@@ -385,6 +461,14 @@ public sealed partial class NotificationToast : UserControl
 
     private void AnimateScale(double target)
     {
+        // N1: giảm chuyển động → set thẳng, không storyboard.
+        if (ShouldReduceMotion())
+        {
+            ToastScale.ScaleX = target;
+            ToastScale.ScaleY = target;
+            return;
+        }
+
         var sb = UiAnimationHelper.RentStoryboard();
         var duration = new Duration(TimeSpan.FromMilliseconds(200));
 
@@ -404,6 +488,13 @@ public sealed partial class NotificationToast : UserControl
 
     private void AnimateCloseButtonOpacity(double target)
     {
+        // N1: giảm chuyển động → set thẳng, không storyboard.
+        if (ShouldReduceMotion())
+        {
+            CloseButton.Opacity = target;
+            return;
+        }
+
         var sb = UiAnimationHelper.RentStoryboard();
         var duration = new Duration(TimeSpan.FromMilliseconds(150));
 

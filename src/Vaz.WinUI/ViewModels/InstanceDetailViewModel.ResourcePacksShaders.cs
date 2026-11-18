@@ -125,7 +125,11 @@ public sealed partial class ShaderPackRow : ObservableObject
             if (!string.IsNullOrWhiteSpace(Shader.ImageUri) &&
                 Uri.TryCreate(Shader.ImageUri, UriKind.RelativeOrAbsolute, out var uri))
             {
-                return new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(uri);
+                // shortcut: decoder từ chối URI tương đối (path thô); nâng cấp khi manifest đổi sang absolute URI
+                if (uri.IsAbsoluteUri)
+                {
+                    return new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(uri);
+                }
             }
 
             return Vaz.WinUI.Helpers.UiPlaceholders.Image;

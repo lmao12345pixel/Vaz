@@ -67,10 +67,7 @@ public sealed partial class NotificationHost : UserControl
 
     private void OnNotificationAdded(object? sender, NotificationItem notification)
     {
-        DispatcherQueue.TryEnqueue(() =>
-        {
-            AddToast(notification);
-        });
+        DispatcherQueue.TryEnqueue(() => AddToast(notification));
     }
 
     private void OnNotificationRemoved(object? sender, NotificationItem notification)
@@ -113,7 +110,6 @@ public sealed partial class NotificationHost : UserControl
         _activeToastMap[notification.Id] = toast;
         ToastStackPanel.Children.Add(toast);
         IsHitTestVisible = true;
-
         toast.AnimateIn();
     }
 

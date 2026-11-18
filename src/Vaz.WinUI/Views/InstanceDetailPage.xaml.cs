@@ -1308,7 +1308,7 @@ public sealed partial class InstanceDetailPage : Page
         {
             UiAnimationHelper.AnimateCardHover(card, true);
             var shine = FindDescendantByName<Border>(card, "CardShineSweepOverlay") ??
-                        FindDescendantByName<Border>(card, "ShaderCardShineSweepOverlay");
+                        FindDescendantByName<FrameworkElement>(card, "ShaderCardShineSweepOverlay");
             if (shine != null)
             {
                 UiAnimationHelper.AnimateCardShineSweep(shine);

@@ -74,6 +74,23 @@ public sealed partial class SettingsPage : Page
             if (category != null)
             {
                 ViewModel.SelectedCategory = category;
+
+                // C2 Cross-fade: animate page content khi switch category
+                if (!AppThemeManager.IsReduceMotion)
+                {
+                    SettingsRoot.Opacity = 0.6;
+                    var sb = new Microsoft.UI.Xaml.Media.Animation.Storyboard();
+                    var anim = new Microsoft.UI.Xaml.Media.Animation.DoubleAnimation
+                    {
+                        To = 1.0,
+                        Duration = new Duration(TimeSpan.FromMilliseconds(220)),
+                        EasingFunction = new Microsoft.UI.Xaml.Media.Animation.CubicEase { EasingMode = Microsoft.UI.Xaml.Media.Animation.EasingMode.EaseOut }
+                    };
+                    Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTarget(anim, SettingsRoot);
+                    Microsoft.UI.Xaml.Media.Animation.Storyboard.SetTargetProperty(anim, nameof(UIElement.Opacity));
+                    sb.Children.Add(anim);
+                    sb.Begin();
+                }
             }
         }
     }

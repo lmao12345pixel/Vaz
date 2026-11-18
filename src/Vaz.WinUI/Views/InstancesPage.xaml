@@ -71,10 +71,13 @@
 
         <!-- Instance grid -->
         <GridView
+            x:Name="InstanceGrid"
             Grid.Row="1"
             ItemsSource="{x:Bind ViewModel.Instances}"
             IsItemClickEnabled="True"
             ItemClick="Instance_Click"
+            Loaded="InstanceGrid_Loaded"
+            ContainerContentChanging="InstanceGrid_ContainerContentChanging"
             Visibility="{x:Bind ViewModel.HasInstances, Mode=OneWay, Converter={StaticResource BoolToVis}}">
             <GridView.ItemTemplate>
                 <DataTemplate x:DataType="vm:InstanceCardItem">
