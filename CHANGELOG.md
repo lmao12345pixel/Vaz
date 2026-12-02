@@ -3,6 +3,50 @@
 All notable changes to V.A.Z Launcher are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [Unreleased] — 2026-12-02
+
+Correctness and safety pass driven by a full codebase audit
+([report](docs/evidence/audit-2026-12-02/report.md)).
+
+### Fixed
+- **Unhandled exception could vanish** — the global handler wrapped logging in
+  `try/catch {}` and then set `e.Handled = true`, so if writing `crash.txt` failed
+  the crash left no trace at all. Logging now happens before `Handled` is set, the
+  log directory is created first, and a failure falls back to
+  `%TEMP%/vazer-crash-fallback.log`.
+- **Instance detail page blocked the UI thread** — `LauncherType` was a computed
+  property bound in XAML that called `task.Wait()` + `task.Result` while scanning
+  the instance folder. It is now an observable field loaded asynchronously, and the
+  blocking `DetectLauncherType` overload was removed so it cannot come back.
+- **Settings page showed “Không tải được cài đặt.” on every launch** — the core
+  settings service loads `settings.json` on a background thread and raised
+  `SettingsChanged` from there; the handler then touched
+  `Application.Current.Resources`, which WinUI only allows on the UI thread
+  (`COMException 0x8001010E`). Theme/accent application is now marshalled to the UI
+  thread, and the initial load no longer applies settings twice.
+- **78 async-void warnings** — `async void` XAML handlers and async lambdas passed
+  to void delegates swallow exceptions and kill the process. 58 handlers and 11
+  lambdas converted to `AsyncSafe.Fire`, plus `Cancel()` → `await CancelAsync()`.
+
+### Added
+- `tests/Vaz.UiTests` — FlaUI + xUnit walkthrough over the real `Vaz.WinUI.exe`
+  (6 screens, screenshot per step). Deliberately outside `Vaz.sln`.
+- `Vaz.WinUI` now builds with `TreatWarningsAsErrors` and the
+  `Microsoft.VisualStudio.Threading` analyzers.
+
+### Verification
+
+| Gate | Result |
+|---|---|
+| `dotnet test Vaz.sln` | **518/518 pass**, 0 fail, 0 skip |
+| `dotnet build Vaz.sln -c Debug` | **0 warning, 0 error** |
+| `dotnet test tests/Vaz.UiTests` | **1/1 pass**, 6 screenshots |
+
+### Known issues
+- `tests/web-e2e` (Playwright, 19 specs) is red and only exercises a sample HTML
+  page in `docs/design-preview/`, not the WinUI app. It is not a gate.
+- CI runs on `main`/`master` only; feature branches are unguarded.
+
 ## [0.19.0] — 2026-11-10
 
 Major release consolidating Minecraft Vibe UI, Performance optimizations, Resource Pack & Shader Manifest persistence, unified Install UX feedback, and critical stability fixes.

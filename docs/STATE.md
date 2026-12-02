@@ -1,33 +1,26 @@
 # STATE.md — Vaz (Vazer Launcher)
 
-> Cập nhật: 2026-11-08. Dựa trên CHANGELOG.md, CI config, và evidence đã xác minh.
+> Cập nhật: 2026-12-02. Số liệu đo trực tiếp trên máy: `dotnet build Vaz.sln` + `dotnet test Vaz.sln` + `dotnet test tests/Vaz.UiTests`.
 
 ## Đợt gần nhất
 
-**v0.18.0 "Multi-Version"** (2026-11-06)
-
-Các phase đã hoàn thành trong đợt này:
-- 18.1/18.2: Multi-version foundation (ILoaderInstaller Strategy, MinecraftVersionService)
-- 18.3: Create Instance Wizard 3 bước
-- 18.4: Forge support (headless ≥1.13)
-- 18.5: Change Version in-place + rollback
-- 18.6: Version Management (Settings tab)
-- 18.7/18.7b/18.7c: Java Compatibility (mapper, resolver, Settings UI)
-- 19.1: Quality Gate P1 (.editorconfig, Directory.Build.props, CI floor)
+**v0.19.0** (2026-11-10) — xem CHANGELOG.
 
 ## Mốc test
 
-| Chỉ số | Giá trị | Nguồn |
+| Chỉ số | Giá trị (đo 2026-12-02) | Nguồn |
 |--------|---------|-------|
-| Tổng test xUnit | **463/463 pass** | CHANGELOG v0.18.0, README |
-| CI floor (MIN_TESTS) | 460 | `.github/workflows/ci.yml` |
-| Build warnings | **0** (Debug + Release) | CHANGELOG v0.18.0 |
-| Static check | PASSED (build + test + agent config 12/12) | CHANGELOG v0.18.0 |
-| Playwright E2E | Chưa rõ trạng thái hiện tại | `tests/web-e2e/` tồn tại, 20 spec files |
+| Tổng test xUnit | **518/518 pass**, 0 skip | `dotnet test Vaz.sln` |
+| CI floor (MIN_TESTS) | 460 (sàn, không phải số chính xác) | `.github/workflows/ci.yml` |
+| Build warnings | **0** (Debug, `--no-incremental`) | `dotnet build Vaz.sln` |
+| Static check | PASSED (build + test + agent config) | `scripts/check.ps1 -Scope static` |
+| UI smoke (FlaUI) | **1/1 pass**, 6 ảnh | `dotnet test tests/Vaz.UiTests/Vaz.UiTests.csproj` |
+| Playwright E2E | **HỎNG toàn bộ, không bảo vệ app** | `tests/web-e2e/` test trang HTML mẫu trong `docs/design-preview/`, không test WinUI |
+
 
 ## Việc còn mở
 
-1. **TreatWarningsAsErrors cho Core** — ghi chú trong `Directory.Build.props`: "bật riêng cho Core ở phase sau (19.2)". Chưa bật.
+1. **TreatWarningsAsErrors cho Core** — ghi chú trong `Directory.Build.props`: "bật riêng cho Core ở phase sau (19.2)". Chưa bật. **`Vaz.WinUI` đã bật** (2026-12-02, cùng analyzer `Microsoft.VisualStudio.Threading`).
 2. **IL2026 → source-gen migration** — `MinecraftVersionService` dùng reflection JSON, suppressed IL2026. Kế hoạch chuyển sang source-gen ở 19.2.
 3. **Auto-cleanup `.bak` files** — `instance.json.bak` / `mods.json.bak` giữ lại sau Change Version, chưa có cơ chế dọn.
 4. **Legacy Forge ≤1.12.2** — Bị chặn chủ động. Cần legacy Maven source riêng nếu muốn hỗ trợ.
@@ -75,14 +68,17 @@ Tổng: 4/19 contracts đã có code, 15/19 chưa triển khai.
 
 | Metric | Giá trị |
 |--------|---------|
-| Core source files (.cs) | ~80 files, ~10,087 lines |
-| WinUI source files (.cs) | ~40 files, ~6,542 lines |
-| WinUI XAML files | ~38 files |
-| Unit test files | 39 files, ~9,089 lines |
-| E2E test specs | 20 files, ~4,719 lines |
-| Automation scripts | 55 files (.ps1/.mjs) |
-| Total .cs + .xaml | 337 files |
-| Largest file | InstanceDetailViewModel.cs (1,784 + 908 partial = 2,692 lines) |
+| Core source files (.cs) | 91 files, 11,808 lines |
+| WinUI source files (.cs) | 64 files |
+| WinUI XAML files | 26 files |
+| WinUI .cs + .xaml tổng | 26,900 lines |
+| Unit test files | 43 files, 10,573 lines |
+| UI test project | `tests/Vaz.UiTests` (ngoài `Vaz.sln`) |
+| E2E test specs | 19 files, chỉ test trang HTML mẫu — không bảo vệ app |
+| Automation scripts | 108 files (.ps1/.mjs) |
+| Total .cs + .xaml (src + tests) | 221 files |
+| Largest file | `InstanceDetailViewModel.cs` 1,805 + `InstanceDetailViewModel.ResourcePacksShaders.cs` 995 = 2,800 lines |
+| Largest XAML | `InstanceDetailPage.xaml` 1,943 lines |
 | Largest test | ModNetworkAndDependencyTests.cs (1,043 lines) |
 
 ## Theme & GPU status
@@ -97,7 +93,7 @@ Source-generated `VazJsonContext` (trim-safe). 4 contexts: CamelCase, Accounts, 
 
 ## Evidence automation coverage
 
-55 scripts trong `scripts/`:
+108 scripts trong `scripts/`:
 - Screenshot capture: accounts, java, modpack, worlds, discover, logs, forge, DPI, animations, themes
 - Video recording: wizard demo, forge flows, phase-d evidence
 - UIA testing: button finding, dump tree, smoke tests

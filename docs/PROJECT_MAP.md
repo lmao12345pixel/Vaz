@@ -38,8 +38,9 @@ src/Vaz.WinUI/                   # WinUI 3 desktop app (MVVM)
   Resources/                     # MinecraftTheme.xaml, MinecraftStyles.xaml
   Controls/                      # Custom controls (WrapPanel)
   Models/                        # UI-specific models
-tests/Vazer.Core.Tests/          # xUnit test suite (463 tests)
-tests/web-e2e/                   # Playwright E2E cho web prototype
+tests/Vazer.Core.Tests/          # xUnit test suite (518 tests)
+tests/Vaz.UiTests/               # FlaUI UI smoke walkthrough (not in Vaz.sln)
+tests/web-e2e/                   # Playwright specs for the HTML prototype (red, not a gate)
 docs/                            # Contracts, evidence, plans, design tokens
 website/                         # Skin viewer site (static HTML/JS)
 scripts/                         # PowerShell check scripts (static, web, runtime)
@@ -99,8 +100,9 @@ ModBrowserViewModel → IModrinthClient.SearchAsync() → hiển thị kết qu�
 ## 5. Lệnh build, test, kiểm tra tĩnh
 
 ```powershell
-dotnet build Vaz.sln                # Build (0 warning target)
-dotnet test Vaz.sln                 # Chạy 463 xUnit tests
+dotnet build Vaz.sln                # Build (0 warning, WinUI bật TreatWarningsAsErrors)
+dotnet test Vaz.sln                 # Chạy 518 xUnit tests
+dotnet test tests/Vaz.UiTests       # UI smoke trên app thật (cần desktop session, ngoài sln)
 .\scripts\check.ps1 -Scope static   # Build + test + validate agent config
 npm run check:web                   # Playwright E2E (cần npm install + chromium)
 npm run check:all                   # static + web

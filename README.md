@@ -5,7 +5,7 @@ Standalone Minecraft launcher + mod management project, extracted from the
 project reference to, and no dependency on, UltraPcOptimizer.
 
 **Current release:** `v0.19.0` (2026-11-10) ·
-[CHANGELOG.md](CHANGELOG.md) · 493/493 tests · 0 build warnings.
+[CHANGELOG.md](CHANGELOG.md) · 518/518 tests · 0 build warnings.
 
 ## Highlights
 
@@ -47,7 +47,8 @@ especially [dot18](docs/evidence/dot18/) and [dot19](docs/evidence/dot19/).
 Vaz.sln
 ├── src/Vazer.Core           # Core domain library (launcher + mod logic)
 ├── src/Vaz.WinUI            # WinUI 3 desktop app (MVVM)
-├── tests/Vazer.Core.Tests   # xUnit suite (463 tests)
+├── tests/Vazer.Core.Tests   # xUnit suite (518 tests)
+├── tests/Vaz.UiTests        # FlaUI smoke walkthrough (not in Vaz.sln)
 ├── tests/web-e2e            # Playwright runtime tests for the web prototype
 ├── docs/                    # Contracts, feature docs, design tokens, evidence
 ├── website/                 # Skin viewer site
@@ -75,7 +76,7 @@ Vaz.sln
 
 ```powershell
 dotnet build Vaz.sln              # 0 warning, 0 error
-dotnet test  Vaz.sln              # 463/463 pass
+dotnet test  Vaz.sln              # 518/518 pass
 .\scripts\check.ps1 -Scope static # build + test + agent config gate
 npm run check:web                 # Playwright gate (needs npm install + chromium)
 ```

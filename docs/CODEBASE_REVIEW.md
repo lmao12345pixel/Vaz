@@ -1,6 +1,10 @@
 # Đánh giá toàn diện Vaz Codebase + Phân tích Rust Migration
 
 > Ngày: 2026-11-08 | Người đánh giá: Raez | Dựa trên: PROJECT_MAP.md, STATE.md, source code, docs/evidence
+>
+> **Đã lỗi thời một phần.** Số liệu dưới đây là của 2026-11-08. Bản mới nhất:
+> [docs/evidence/audit-2026-12-02/report.md](evidence/audit-2026-12-02/report.md) — 518 test,
+> WinUI đã bật `TreatWarningsAsErrors`, có UI smoke test. Giữ file này làm mốc so sánh.
 
 ---
 
@@ -13,7 +17,7 @@
 - **0 warning** ở cả Debug và Release (sau đợt 19.1) — baseline sạch
 - **Source-generated JSON** (`VazJsonContext`) — trim-safe, tránh reflection overhead
 - **Async discipline:** `.editorconfig` bật CS4014 + VSTHRD110 ở mức warning, chống fire-and-forget
-- **Test coverage cao:** 463 unit tests cho ~10K dòng Core (~22 test/KLOC), test lớn nhất 1,043 dòng
+- **Test coverage cao:** 463 unit tests cho ~10K dòng Core (~22 test/KLOC), test lớn nhất 1,043 dòng *(nay 518 test)*
 - **Code comments bằng tiếng Việt rõ ràng**, giải thích "tại sao" chứ không chỉ "làm gì"
 
 **Điểm yếu:**
