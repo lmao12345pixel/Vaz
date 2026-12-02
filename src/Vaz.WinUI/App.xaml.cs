@@ -87,18 +87,33 @@ public partial class App : Application
     {
         UnhandledException += (s, e) =>
         {
+            // Ghi log TRƯỚC khi đặt Handled: nếu ghi log hỏng thì crash vẫn phải để lại dấu vết.
+            // Trước đây toàn bộ khối nằm trong try/catch rỗng, nên khi ghi log thất bại
+            // (thư mục chưa có, file bị khoá) app nuốt crash mà không còn dấu vết nào.
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vazer");
+            var errPath = Path.Combine(dir, "crash.txt");
+            var exception = e.Exception;
+
             try
             {
-                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vazer");
-                var errPath = Path.Combine(dir, "crash.txt");
+                Directory.CreateDirectory(dir);
 
                 // Rotate: nếu >1MB, rename thành crash-{timestamp}.txt, giữ tối đa 5 file cũ
                 RotateCrashLog(errPath, dir);
 
-                File.AppendAllText(errPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [FATAL] {e.Message}: {e.Exception}\n{e.Exception?.StackTrace}\n\n");
-                File.AppendAllText(Path.Combine(dir, "lifecycle.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [FATAL_EXCEPTION] {e.Message}: {e.Exception?.GetType().Name}\n");
+                File.AppendAllText(errPath,
+                    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [FATAL] {e.Message}: {exception}\n{exception?.StackTrace}\n\n");
+                File.AppendAllText(Path.Combine(dir, "lifecycle.log"),
+                    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [FATAL_EXCEPTION] {e.Message}: {exception?.GetType().Name}\n");
             }
-            catch { }
+            catch (Exception logFailure)
+            {
+                // Không nuốt im lặng: ghi đường lui ra Debug và %TEMP% để còn manh mối.
+                Debug.WriteLine($"[FATAL] {e.Message}: {exception}");
+                Debug.WriteLine($"[FATAL] Không ghi được crash.txt: {logFailure}");
+                TryWriteFallbackCrashLog(e.Message, exception, logFailure);
+            }
+
             e.Handled = true;
         };
 
@@ -178,6 +193,27 @@ public partial class App : Application
     }
 
     /// <summary>Rotate crash.txt khi >1MB. Giữ tối đa 5 file backup.</summary>
+    /// <summary>
+    /// Đường lui khi không ghi được crash.txt (ổ khoá, quyền, đĩa đầy).
+    /// Không ném lỗi ra ngoài: hàm này chạy trong chính bộ xử lý lỗi toàn cục.
+    /// </summary>
+    private static void TryWriteFallbackCrashLog(string message, Exception? exception, Exception logFailure)
+    {
+        try
+        {
+            var fallbackPath = Path.Combine(Path.GetTempPath(), "vazer-crash-fallback.log");
+            File.AppendAllText(fallbackPath,
+                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} [FATAL] {message}: {exception}\n{exception?.StackTrace}\n" +
+                $"--- Không ghi được crash.txt: {logFailure}\n\n");
+            Debug.WriteLine($"[FATAL] Đã ghi đường lui vào {fallbackPath}");
+        }
+        catch (Exception fallbackFailure)
+        {
+            // Cùng đường thì thôi, nhưng vẫn phải phát ra Debug để còn thấy khi chạy debugger.
+            Debug.WriteLine($"[FATAL] Không ghi được cả đường lui: {fallbackFailure}");
+        }
+    }
+
     private static void RotateCrashLog(string currentPath, string dir)
     {
         const long maxSize = 1_000_000; // 1MB
