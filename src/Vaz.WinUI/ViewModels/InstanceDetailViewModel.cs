@@ -176,7 +176,8 @@ public sealed partial class InstanceDetailViewModel : ObservableObject, IDisposa
     [ObservableProperty] private bool hasDependencyWarning;
     [ObservableProperty] private string dependencyWarningMessage = string.Empty;
 
-    [ObservableProperty] private MinecraftInstance? current;
+    [ObservableProperty]
+    private MinecraftInstance? current;
     [ObservableProperty] private bool isBusy;
     [ObservableProperty] private bool hasError;
     [ObservableProperty] private string errorMessage = string.Empty;
@@ -216,10 +217,12 @@ public sealed partial class InstanceDetailViewModel : ObservableObject, IDisposa
     private readonly object _logLock = new();
     private string? _watchedInstancePath;
     private readonly IPackManifestService _packManifestService;
+    private readonly ILauncherDetectionService _launcherDetectionService;
 
     public bool IsNotBusy => !IsBusy;
     public bool HasInstance => Current != null;
     public string FolderPath => Current?.Path ?? string.Empty;
+
     public string LoaderDisplay => Current == null
         ? string.Empty
         : (Current.LoaderVersion == null
@@ -236,7 +239,8 @@ public sealed partial class InstanceDetailViewModel : ObservableObject, IDisposa
         IGameOptionsService gameOptionsService,
         INotificationService? notificationService = null,
         IInstanceMigrationService? migrationService = null,
-        IPackManifestService? packManifestService = null)
+        IPackManifestService? packManifestService = null,
+        ILauncherDetectionService? launcherDetectionService = null)
     {
         _instanceManager = instanceManager;
         _migrationService = migrationService ?? throw new ArgumentNullException(nameof(migrationService));
@@ -248,6 +252,7 @@ public sealed partial class InstanceDetailViewModel : ObservableObject, IDisposa
         _gameOptionsService = gameOptionsService;
         _notificationService = notificationService;
         _packManifestService = packManifestService ?? new PackManifestService();
+        _launcherDetectionService = launcherDetectionService ?? new LauncherDetectionService();
         _activeInstance.CurrentChanged += OnActiveInstanceChanged;
         _mainViewModel.PropertyChanged += OnMainViewModelPropertyChanged;
         UpdateGameRunningState();
@@ -318,6 +323,7 @@ public sealed partial class InstanceDetailViewModel : ObservableObject, IDisposa
             OnPropertyChanged(nameof(HasInstance));
             OnPropertyChanged(nameof(FolderPath));
             OnPropertyChanged(nameof(LoaderDisplay));
+            await RefreshLauncherTypeAsync();
 
             Mods.Clear();
             UpdateCount = 0;

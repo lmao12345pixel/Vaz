@@ -265,6 +265,12 @@
                             Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                     </Border>
                     <TextBlock
+                        Text="{x:Bind ViewModel.LauncherType, Mode=OneWay}"
+                        Foreground="{ThemeResource MkVibeMutedTextBrush}"
+                        FontSize="11"
+                        VerticalAlignment="Center"
+                        Margin="4,0,0,0" />
+                    <TextBlock
                         Text="{x:Bind ViewModel.LaunchStatus, Mode=OneWay}"
                         Foreground="{StaticResource VazAccentBrush}"
                         FontSize="12"
