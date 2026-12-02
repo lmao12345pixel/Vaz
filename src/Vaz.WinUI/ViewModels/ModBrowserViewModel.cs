@@ -456,7 +456,7 @@ public partial class ModBrowserViewModel : ObservableObject
     [RelayCommand]
     public async Task SearchAsync()
     {
-        _searchCts?.Cancel();
+        if (_searchCts is not null) await _searchCts.CancelAsync();
         _searchCts = new CancellationTokenSource();
         await SearchCoreAsync(reset: true, _searchCts.Token);
     }
@@ -602,7 +602,7 @@ public partial class ModBrowserViewModel : ObservableObject
     public async Task RetryAsync()
     {
         HasError = false;
-        _searchCts?.Cancel();
+        if (_searchCts is not null) await _searchCts.CancelAsync();
         _searchCts = new CancellationTokenSource();
         await SearchCoreAsync(reset: true, _searchCts.Token);
     }

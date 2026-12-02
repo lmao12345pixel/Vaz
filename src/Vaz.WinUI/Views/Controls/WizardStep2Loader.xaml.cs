@@ -90,7 +90,9 @@ public sealed partial class WizardStep2Loader : UserControl
         PreviewPanel.Visibility = ActualWidth == 0 || ActualWidth >= 650 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private async void LoaderButton_Click(object sender, RoutedEventArgs e)
+    private void LoaderButton_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => LoaderButton_ClickAsync(sender, e));
+
+    private async Task LoaderButton_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string loader }) return;
         await SelectLoaderAsync(loader);
@@ -245,7 +247,7 @@ public sealed partial class WizardStep2Loader : UserControl
         }
 
         // Tải danh sách loader version
-        _versionsCts?.Cancel();
+        if (_versionsCts is not null) await _versionsCts.CancelAsync();
         var cts = new CancellationTokenSource();
         _versionsCts = cts;
 

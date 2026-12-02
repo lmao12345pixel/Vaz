@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -62,6 +63,11 @@ public sealed partial class WizardStep3Confirm : UserControl
     /// Chế độ "Đổi phiên bản": hiện overlay cảnh báo migration (3 lựa chọn: giữ mods / xóa mods / hủy).
     /// Trả về lựa chọn; panel tự ẩn sau khi chọn.
     /// </summary>
+    [SuppressMessage(
+        "VisualStudio.Threading",
+        "VSTHRD003:Avoid awaiting foreign Tasks",
+        Justification = "TaskCompletionSource do chính control này tạo và hoàn tất trên UI thread; " +
+                        "không có Task ngoại lai nào được chờ. Dùng RunContinuationsAsynchronously để tránh deadlock.")]
     public Task<InstanceDetailViewModel.ModChangeOption> RequestMigrationConfirmationAsync()
     {
         if (_migrationTcs != null)
@@ -69,7 +75,8 @@ public sealed partial class WizardStep3Confirm : UserControl
             return _migrationTcs.Task;
         }
 
-        _migrationTcs = new TaskCompletionSource<InstanceDetailViewModel.ModChangeOption>();
+        _migrationTcs = new TaskCompletionSource<InstanceDetailViewModel.ModChangeOption>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
         MigrationWarningPanel.Visibility = Visibility.Visible;
 
         if (AppThemeManager.IsReduceMotion)

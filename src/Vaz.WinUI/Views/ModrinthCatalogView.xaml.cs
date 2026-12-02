@@ -144,7 +144,9 @@ public sealed partial class ModrinthCatalogView : UserControl
         }
     }
 
-    private async void CatalogScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
+    private void CatalogScrollViewer_ViewChanged(object? sender, ScrollViewerViewChangedEventArgs e) => AsyncSafe.Fire(() => CatalogScrollViewer_ViewChangedAsync(sender, e));
+
+    private async Task CatalogScrollViewer_ViewChangedAsync(object? sender, ScrollViewerViewChangedEventArgs e)
     {
         if (_scrollViewer == null) return;
 
@@ -200,7 +202,9 @@ public sealed partial class ModrinthCatalogView : UserControl
         }
     }
 
-    private async void ModrinthCard_InstallClick(object? sender, SearchHitRow row)
+    private void ModrinthCard_InstallClick(object? sender, SearchHitRow row) => AsyncSafe.Fire(() => ModrinthCard_InstallClickAsync(sender, row));
+
+    private async Task ModrinthCard_InstallClickAsync(object? sender, SearchHitRow row)
     {
         await ViewModel.InstallAsync(row);
     }

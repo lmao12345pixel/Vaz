@@ -72,10 +72,9 @@ public sealed partial class NotificationHost : UserControl
 
     private void OnNotificationRemoved(object? sender, NotificationItem notification)
     {
-        DispatcherQueue.TryEnqueue(async () =>
-        {
+        DispatcherQueue.TryEnqueue(() => AsyncSafe.Fire(async () => {
             await RemoveToastAsync(notification.Id);
-        });
+        }));
     }
 
     private void AddToast(NotificationItem notification)
@@ -101,11 +100,10 @@ public sealed partial class NotificationHost : UserControl
         }
 
         var toast = new NotificationToast(notification);
-        toast.DismissRequested += async (_, item) =>
-        {
+        toast.DismissRequested += (_, item) => AsyncSafe.Fire(async () => {
             _notificationService?.Dismiss(item.Id);
             await RemoveToastAsync(item.Id);
-        };
+        });
 
         _activeToastMap[notification.Id] = toast;
         ToastStackPanel.Children.Add(toast);

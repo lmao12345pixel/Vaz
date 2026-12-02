@@ -81,7 +81,7 @@ public sealed partial class CreateInstanceDialog : ContentDialog
         // Step 3 navigation
         Step3.BackRequested += (_, _) => SwitchToStep(2);
         Step3.CancelRequested += (_, _) => OnCancel();
-        Step3.CreateRequested += async (_, _) => await CreateInstanceAsync();
+        Step3.CreateRequested += (_, _) => AsyncSafe.Fire(async () => await CreateInstanceAsync());
         Step3.SuccessConfirmed += (_, _) => Hide();
 
         _vm.PropertyChanged += OnViewModelPropertyChanged;

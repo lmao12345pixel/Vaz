@@ -93,7 +93,9 @@ public sealed partial class InstancesPage : Page
         }
     }
 
-    private async void NewInstance_Click(object sender, RoutedEventArgs e)
+    private void NewInstance_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => NewInstance_ClickAsync(sender, e));
+
+    private async Task NewInstance_ClickAsync(object sender, RoutedEventArgs e)
     {
         var vm = ((App)Application.Current).Services
             .GetRequiredService<CreateInstanceViewModel>();
@@ -173,7 +175,9 @@ public sealed partial class InstancesPage : Page
         InstancesViewModel.OpenFolder(FindCard(sender));
     }
 
-    private async void ContextDelete_Click(object sender, RoutedEventArgs e)
+    private void ContextDelete_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ContextDelete_ClickAsync(sender, e));
+
+    private async Task ContextDelete_ClickAsync(object sender, RoutedEventArgs e)
     {
         var card = FindCard(sender);
         if (card == null) return;

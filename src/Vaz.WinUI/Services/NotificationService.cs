@@ -573,7 +573,7 @@ public sealed class NotificationService : INotificationService
             if (!ShouldShowToast(notification.Type, notification.Priority)) return;
         }
 
-        Task.Run(() =>
+        _ = Task.Run(() =>
         {
             try
             {
@@ -588,7 +588,7 @@ public sealed class NotificationService : INotificationService
                 _ = Task.Delay(2000).ContinueWith(_ =>
                 {
                     try { player.Dispose(); } catch { }
-                });
+                }, TaskScheduler.Default);
             }
             catch
             {

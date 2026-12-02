@@ -28,6 +28,8 @@
     <LangVersion>latest</LangVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);CS1591;MC1000</NoWarn>
+    <!-- Cổng chất lượng: cảnh báo mới không được lọt. Bật sau khi dọn hết VSTHRD (P0.1). -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -37,6 +39,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.1" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.11.20" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -48,8 +51,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Assets for Discord Preview, Mod icons, etc.
-         Unpackaged WinUI load qua ms-appx:///Assets/... → file phải nằm cạnh exe. -->
     <Content Include="Assets\**\*.png;Assets\**\*.webp;Assets\**\*.jpg" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Fonts\**\*.ttf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

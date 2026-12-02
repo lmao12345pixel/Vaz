@@ -826,8 +826,7 @@ public partial class InstanceDetailViewModel
 
     private void LoadThumbnailInBackground(ResourcePackRow row, string zipPath, string? localThumbnailPath = null)
     {
-        _ = Task.Run(async () =>
-        {
+        _ = Task.Run(() => AsyncSafe.Fire(async () => {
             byte[]? imageBytes = null;
 
             // P0.6: ưu tiên file thumbnail đã cache (Modrinth, thường 96x96..400x400).
@@ -871,7 +870,7 @@ public partial class InstanceDetailViewModel
 
             if (imageBytes != null && imageBytes.Length > 0)
             {
-                App.Dispatcher?.TryEnqueue(async () =>
+                App.Dispatcher?.TryEnqueue(() => AsyncSafe.Fire(async () =>
                 {
                     try
                     {
@@ -890,9 +889,9 @@ public partial class InstanceDetailViewModel
                     {
                         row.CustomIconSource = Vaz.WinUI.Helpers.UiPlaceholders.Image;
                     }
-                });
+                }));
             }
-        });
+        }));
     }
 
     // --- FileSystemWatchers for Hot-Reloading Folders ---

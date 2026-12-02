@@ -27,7 +27,9 @@ public sealed partial class VersionsTab : UserControl
         InitializeComponent();
     }
 
-    private async void DeleteVersion_Click(object sender, RoutedEventArgs e)
+    private void DeleteVersion_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DeleteVersion_ClickAsync(sender, e));
+
+    private async Task DeleteVersion_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: InstalledVersionInfo item } || ViewModel == null) return;
 
@@ -48,7 +50,9 @@ public sealed partial class VersionsTab : UserControl
         }
     }
 
-    private async void Cleanup_Click(object sender, RoutedEventArgs e)
+    private void Cleanup_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => Cleanup_ClickAsync(sender, e));
+
+    private async Task Cleanup_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null) return;
 

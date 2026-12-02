@@ -35,7 +35,9 @@ public sealed partial class WizardVersionCover : UserControl
     /// <summary>True nếu cover tải được từ wiki (false = đang dùng gradient fallback).</summary>
     public bool CoverLoaded { get; private set; }
 
-    private static async void OnVersionIdChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    private static void OnVersionIdChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => AsyncSafe.Fire(() => OnVersionIdChangedAsync(d, e));
+
+    private static async Task OnVersionIdChangedAsync(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not WizardVersionCover self) return;
         if (e.NewValue is not string id || string.IsNullOrWhiteSpace(id))

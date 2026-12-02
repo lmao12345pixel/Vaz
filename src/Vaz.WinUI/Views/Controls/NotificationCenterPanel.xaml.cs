@@ -142,12 +142,16 @@ public sealed partial class NotificationCenterPanel : UserControl
         Closed?.Invoke(this, EventArgs.Empty);
     }
 
-    private async void CloseButton_Click(object sender, RoutedEventArgs e)
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => CloseButton_ClickAsync(sender, e));
+
+    private async Task CloseButton_ClickAsync(object sender, RoutedEventArgs e)
     {
         await CloseAsync();
     }
 
-    private async void Backdrop_Tapped(object sender, TappedRoutedEventArgs e)
+    private void Backdrop_Tapped(object sender, TappedRoutedEventArgs e) => AsyncSafe.Fire(() => Backdrop_TappedAsync(sender, e));
+
+    private async Task Backdrop_TappedAsync(object sender, TappedRoutedEventArgs e)
     {
         await CloseAsync();
     }
@@ -172,7 +176,9 @@ public sealed partial class NotificationCenterPanel : UserControl
         }
     }
 
-    private async void ItemAction_Click(object sender, RoutedEventArgs e)
+    private void ItemAction_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ItemAction_ClickAsync(sender, e));
+
+    private async Task ItemAction_ClickAsync(object sender, RoutedEventArgs e)
     {
         NotificationItem? model = null;
         if (sender is FrameworkElement elem)

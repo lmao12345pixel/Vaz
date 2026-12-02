@@ -95,7 +95,9 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    private async void Reset_Click(object sender, RoutedEventArgs e)
+    private void Reset_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => Reset_ClickAsync(sender, e));
+
+    private async Task Reset_ClickAsync(object sender, RoutedEventArgs e)
     {
         var confirm = new ContentDialog
         {
@@ -114,7 +116,9 @@ public sealed partial class SettingsPage : Page
         }
     }
 
-    private async void ClearCache_Click(object sender, RoutedEventArgs e)
+    private void ClearCache_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ClearCache_ClickAsync(sender, e));
+
+    private async Task ClearCache_ClickAsync(object sender, RoutedEventArgs e)
     {
         var confirm = new ContentDialog
         {
@@ -139,7 +143,9 @@ public sealed partial class SettingsPage : Page
     private void OpenBackupFolder_Click(object sender, RoutedEventArgs e) =>
         ViewModel.OpenFolderCommand.Execute(ViewModel.BackupPath);
 
-    private async void ExportDiagnostic_Click(object sender, RoutedEventArgs e)
+    private void ExportDiagnostic_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ExportDiagnostic_ClickAsync(sender, e));
+
+    private async Task ExportDiagnostic_ClickAsync(object sender, RoutedEventArgs e)
     {
         try
         {

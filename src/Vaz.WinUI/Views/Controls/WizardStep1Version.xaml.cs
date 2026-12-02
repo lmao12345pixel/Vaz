@@ -53,7 +53,9 @@ public sealed partial class WizardStep1Version : UserControl
         SearchBox.LostFocus += (_, _) => AnimateSearchGlow(false);
     }
 
-    private async void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => OnLoadedAsync(sender, e));
+
+    private async Task OnLoadedAsync(object sender, RoutedEventArgs e)
     {
         if (_loaded) return;
         _loaded = true;
@@ -183,9 +185,11 @@ public sealed partial class WizardStep1Version : UserControl
         ContinueButton.IsEnabled = true;
     }
 
-    private async void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => AsyncSafe.Fire(() => SearchBox_TextChangedAsync(sender, e));
+
+    private async Task SearchBox_TextChangedAsync(object sender, TextChangedEventArgs e)
     {
-        _searchCts?.Cancel();
+        if (_searchCts is not null) await _searchCts.CancelAsync();
         var cts = new CancellationTokenSource();
         _searchCts = cts;
 
@@ -216,7 +220,7 @@ public sealed partial class WizardStep1Version : UserControl
         }
     }
 
-    private Task AnimateSearchFilterAsync(List<VersionEntry> list)
+    private async Task AnimateSearchFilterAsync(List<VersionEntry> list)
     {
         var tcs = new TaskCompletionSource<bool>();
         var sbOut = new Storyboard();
@@ -232,22 +236,20 @@ public sealed partial class WizardStep1Version : UserControl
         sbOut.Completed += (_, _) => tcs.TrySetResult(true);
         sbOut.Begin();
 
-        return tcs.Task.ContinueWith(_ =>
+        await tcs.Task;
+        RebuildCards(list);
+        var sbIn = new Storyboard();
+        var animIn = new DoubleAnimation
         {
-            RebuildCards(list);
-            var sbIn = new Storyboard();
-            var animIn = new DoubleAnimation
-            {
-                From = 0.0,
-                To = 1.0,
-                Duration = new Duration(TimeSpan.FromMilliseconds(200)),
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            Storyboard.SetTarget(animIn, CardGrid);
-            Storyboard.SetTargetProperty(animIn, nameof(UIElement.Opacity));
-            sbIn.Children.Add(animIn);
-            sbIn.Begin();
-        }, TaskContinuationOptions.ExecuteSynchronously);
+            From = 0.0,
+            To = 1.0,
+            Duration = new Duration(TimeSpan.FromMilliseconds(200)),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(animIn, CardGrid);
+        Storyboard.SetTargetProperty(animIn, nameof(UIElement.Opacity));
+        sbIn.Children.Add(animIn);
+        sbIn.Begin();
     }
 
     private void CardScroll_SizeChanged(object sender, SizeChangedEventArgs e)

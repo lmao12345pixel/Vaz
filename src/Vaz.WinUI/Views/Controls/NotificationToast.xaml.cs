@@ -312,11 +312,10 @@ public sealed partial class NotificationToast : UserControl
         {
             Interval = TimeSpan.FromMilliseconds(_remainingMs)
         };
-        _dismissTimer.Tick += async (s, e) =>
-        {
+        _dismissTimer.Tick += (s, e) => AsyncSafe.Fire(async () => {
             _dismissTimer?.Stop();
             await RequestDismissAsync();
-        };
+        });
         _dismissTimer.Start();
     }
 
@@ -406,16 +405,17 @@ public sealed partial class NotificationToast : UserControl
             {
                 Interval = TimeSpan.FromMilliseconds(_remainingMs)
             };
-            _dismissTimer.Tick += async (s, args) =>
-            {
+            _dismissTimer.Tick += (s, args) => AsyncSafe.Fire(async () => {
                 _dismissTimer?.Stop();
                 await RequestDismissAsync();
-            };
+            });
             _dismissTimer.Start();
         }
     }
 
-    private async void ToastCard_PointerPressed(object sender, PointerRoutedEventArgs e)
+    private void ToastCard_PointerPressed(object sender, PointerRoutedEventArgs e) => AsyncSafe.Fire(() => ToastCard_PointerPressedAsync(sender, e));
+
+    private async Task ToastCard_PointerPressedAsync(object sender, PointerRoutedEventArgs e)
     {
         // Ignore if clicked on CloseButton or ActionButtons
         if (e.OriginalSource is DependencyObject source)
@@ -436,7 +436,9 @@ public sealed partial class NotificationToast : UserControl
         }
     }
 
-    private async void ActionButton1_Click(object sender, RoutedEventArgs e)
+    private void ActionButton1_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ActionButton1_ClickAsync(sender, e));
+
+    private async Task ActionButton1_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (Notification?.ActionCallback1 != null)
         {
@@ -445,7 +447,9 @@ public sealed partial class NotificationToast : UserControl
         }
     }
 
-    private async void ActionButton2_Click(object sender, RoutedEventArgs e)
+    private void ActionButton2_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ActionButton2_ClickAsync(sender, e));
+
+    private async Task ActionButton2_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (Notification?.ActionCallback2 != null)
         {
@@ -454,7 +458,9 @@ public sealed partial class NotificationToast : UserControl
         }
     }
 
-    private async void CloseButton_Click(object sender, RoutedEventArgs e)
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => CloseButton_ClickAsync(sender, e));
+
+    private async Task CloseButton_ClickAsync(object sender, RoutedEventArgs e)
     {
         await RequestDismissAsync();
     }

@@ -38,6 +38,11 @@ public sealed partial class ModrinthStyleBrowserView : UserControl
     private void ModrinthStyleBrowserView_Loaded(object sender, RoutedEventArgs e)
     {
         EnsureScrollViewer();
+        if (ViewModel?.IsShimmerLoading == true)
+        {
+            ShimmerPanel.Visibility = Visibility.Visible;
+            ShimmerStoryboard.Begin();
+        }
     }
 
     private void ModrinthStyleBrowserView_Unloaded(object sender, RoutedEventArgs e)
@@ -54,6 +59,10 @@ public sealed partial class ModrinthStyleBrowserView : UserControl
             _gridScrollViewer.ViewChanged -= GridScrollViewer_ViewChanged;
             _gridScrollViewer = null;
         }
+        
+        ShimmerStoryboard.Stop();
+        FadeInResultsStoryboard.Stop();
+        ShimmerPanel.Visibility = Visibility.Collapsed;
     }
 
     public async Task InitializeForInstanceAsync(string? instanceId, string projectType = "resourcepack")
@@ -243,7 +252,9 @@ public sealed partial class ModrinthStyleBrowserView : UserControl
         }
     }
 
-    private async void ModrinthCard_InstallClick(object? sender, SearchHitRow item)
+    private void ModrinthCard_InstallClick(object? sender, SearchHitRow item) => AsyncSafe.Fire(() => ModrinthCard_InstallClickAsync(sender, item));
+
+    private async Task ModrinthCard_InstallClickAsync(object? sender, SearchHitRow item)
     {
         if (ViewModel != null)
         {

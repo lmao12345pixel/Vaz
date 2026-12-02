@@ -173,8 +173,7 @@ public sealed partial class MainWindow : Window
             var notif = (Application.Current as App)?.Services.GetService(typeof(INotificationService)) as INotificationService;
             if (notif != null)
             {
-                DispatcherQueue.TryEnqueue(async () =>
-                {
+                DispatcherQueue.TryEnqueue(() => AsyncSafe.Fire(async () => {
                     await Task.Delay(600);
                     if (testToastEnv == "launch_error")
                     {
@@ -231,7 +230,7 @@ public sealed partial class MainWindow : Window
                         await Task.Delay(400);
                         notif.ShowSuccess("Đã cài Sodium 0.6.13", "Mod đã sẵn sàng hoạt động trong instance.");
                     }
-                });
+                }));
             }
         }
     }
@@ -275,7 +274,9 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private async void NotificationBellButton_Click(object sender, RoutedEventArgs e)
+    private void NotificationBellButton_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => NotificationBellButton_ClickAsync(sender, e));
+
+    private async Task NotificationBellButton_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (NotificationCenterOverlay.IsOpen)
         {
@@ -293,7 +294,9 @@ public sealed partial class MainWindow : Window
         ToolTipService.SetToolTip(DndToggleButton, isDnd ? "Không làm phiền (Đang bật)" : "Không làm phiền (DND)");
     }
 
-    private async void DndToggleButton_Click(object sender, RoutedEventArgs e)
+    private void DndToggleButton_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DndToggleButton_ClickAsync(sender, e));
+
+    private async Task DndToggleButton_ClickAsync(object sender, RoutedEventArgs e)
     {
         var settingsService = (Application.Current as App)?.Services.GetService(typeof(ISettingsService)) as ISettingsService;
         if (settingsService == null) return;

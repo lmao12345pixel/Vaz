@@ -391,8 +391,7 @@ public sealed partial class MainViewModel : ObservableObject
 
             await _instances.UpdateLastPlayedAsync(instance.Id);
 
-            _ = Task.Run(async () =>
-            {
+            _ = Task.Run(() => AsyncSafe.Fire(async () => {
                 var exitCode = -1;
                 try
                 {
@@ -461,7 +460,7 @@ public sealed partial class MainViewModel : ObservableObject
                         ResetState();
                     }
                 }
-            });
+            }));
         }
         catch (Exception ex)
         {

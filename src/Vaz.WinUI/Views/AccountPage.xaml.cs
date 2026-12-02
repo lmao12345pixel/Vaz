@@ -37,7 +37,9 @@ public sealed partial class AccountPage : Page
     /// AUTH-AC-01 & AUTH-AC-02: Dialog xác thực Microsoft Device Code Flow.
     /// Hiển thị mã kết nối, sao chép 1-click, đếm ngược 15:00, link xác thực và nút hoàn tất.
     /// </summary>
-    private async void AddMicrosoft_Click(object sender, RoutedEventArgs e)
+    private void AddMicrosoft_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => AddMicrosoft_ClickAsync(sender, e));
+
+    private async Task AddMicrosoft_ClickAsync(object sender, RoutedEventArgs e)
     {
         var userCode = GenerateDeviceCode();
         int remainingSeconds = 15 * 60; // 15 phút
@@ -201,7 +203,9 @@ public sealed partial class AccountPage : Page
     /// <summary>
     /// AUTH-AC-03: Modal Offline có validation tên Minecraft (3-16 ký tự, ký tự đặc biệt, trùng lặp).
     /// </summary>
-    private async void AddOffline_Click(object sender, RoutedEventArgs e)
+    private void AddOffline_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => AddOffline_ClickAsync(sender, e));
+
+    private async Task AddOffline_ClickAsync(object sender, RoutedEventArgs e)
     {
         var input = new TextBox
         {
@@ -255,7 +259,9 @@ public sealed partial class AccountPage : Page
     /// <summary>
     /// AUTH-AC-05: Chuyển đổi tài khoản Active và đồng bộ tức thì sang Play Dock.
     /// </summary>
-    private async void SetActive_Click(object sender, RoutedEventArgs e)
+    private void SetActive_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => SetActive_ClickAsync(sender, e));
+
+    private async Task SetActive_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement fe && fe.DataContext is AccountRow row)
         {
@@ -266,7 +272,9 @@ public sealed partial class AccountPage : Page
     /// <summary>
     /// AUTH-AC-06: Làm mới token cho tài khoản đã chọn.
     /// </summary>
-    private async void RefreshItem_Click(object sender, RoutedEventArgs e)
+    private void RefreshItem_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => RefreshItem_ClickAsync(sender, e));
+
+    private async Task RefreshItem_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement fe && fe.DataContext is AccountRow row)
         {
@@ -274,7 +282,9 @@ public sealed partial class AccountPage : Page
         }
     }
 
-    private async void RefreshActive_Click(object sender, RoutedEventArgs e)
+    private void RefreshActive_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => RefreshActive_ClickAsync(sender, e));
+
+    private async Task RefreshActive_ClickAsync(object sender, RoutedEventArgs e)
     {
         var active = ViewModel.Accounts.FirstOrDefault(a => a.IsActive);
         if (active == null)
@@ -286,13 +296,15 @@ public sealed partial class AccountPage : Page
         await ViewModel.RefreshCommand.ExecuteAsync(active);
     }
 
-    private async void Reload_Click(object sender, RoutedEventArgs e) =>
-        await ViewModel.LoadCommand.ExecuteAsync(null);
+    private void Reload_Click(object sender, RoutedEventArgs e) =>
+        AsyncSafe.Fire(() => ViewModel.LoadCommand.ExecuteAsync(null));
 
     /// <summary>
     /// AUTH-AC-07: Xóa tài khoản có xác nhận; nếu xóa tài khoản active thì tự động chuyển active.
     /// </summary>
-    private async void Remove_Click(object sender, RoutedEventArgs e)
+    private void Remove_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => Remove_ClickAsync(sender, e));
+
+    private async Task Remove_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement fe || fe.DataContext is not AccountRow row) return;
 

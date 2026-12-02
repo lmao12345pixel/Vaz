@@ -250,7 +250,9 @@ public sealed partial class InstanceDetailPage : Page
         }
     }
 
-    private async void InstallMrpack_Click(object sender, RoutedEventArgs e)
+    private void InstallMrpack_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => InstallMrpack_ClickAsync(sender, e));
+
+    private async Task InstallMrpack_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         var picker = FilePickerHelper.CreateOpenPicker(App.MainWindow, ".mrpack");
@@ -300,7 +302,9 @@ public sealed partial class InstanceDetailPage : Page
         }
     }
 
-    private async void InstallOptifine_Click(object sender, RoutedEventArgs e)
+    private void InstallOptifine_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => InstallOptifine_ClickAsync(sender, e));
+
+    private async Task InstallOptifine_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         var dialog = new OptifineInstallDialog(ViewModel);
@@ -308,31 +312,41 @@ public sealed partial class InstanceDetailPage : Page
         await dialog.ShowAsync();
     }
 
-    private async void DownloadMods_Click(object sender, RoutedEventArgs e)
+    private void DownloadMods_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DownloadMods_ClickAsync(sender, e));
+
+    private async Task DownloadMods_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         await OpenModBrowserAsync("mod");
     }
 
-    private async void DownloadResourcePacks_Click(object sender, RoutedEventArgs e)
+    private void DownloadResourcePacks_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DownloadResourcePacks_ClickAsync(sender, e));
+
+    private async Task DownloadResourcePacks_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         await OpenModrinthBrowserAsync("resourcepack");
     }
 
-    private async void DownloadShaders_Click(object sender, RoutedEventArgs e)
+    private void DownloadShaders_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DownloadShaders_ClickAsync(sender, e));
+
+    private async Task DownloadShaders_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         await OpenModrinthBrowserAsync("shader");
     }
 
-    private async void BrowseModrinthResourcePacks_Click(object sender, RoutedEventArgs e)
+    private void BrowseModrinthResourcePacks_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => BrowseModrinthResourcePacks_ClickAsync(sender, e));
+
+    private async Task BrowseModrinthResourcePacks_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         await OpenModrinthBrowserAsync("resourcepack");
     }
 
-    private async void BrowseModrinthShaders_Click(object sender, RoutedEventArgs e)
+    private void BrowseModrinthShaders_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => BrowseModrinthShaders_ClickAsync(sender, e));
+
+    private async Task BrowseModrinthShaders_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         await OpenModrinthBrowserAsync("shader");
@@ -394,14 +408,13 @@ public sealed partial class InstanceDetailPage : Page
         DownloadModsButton?.Focus(FocusState.Programmatic);
         CloseModBrowserStoryboard.Begin();
 
-        DispatcherQueue.TryEnqueue(async () =>
-        {
+        DispatcherQueue.TryEnqueue(() => AsyncSafe.Fire(async () => {
             await Task.Delay(300);
             if (ModBrowserHostGrid.Visibility == Visibility.Visible)
             {
                 CloseModBrowserStoryboard_Completed(null, EventArgs.Empty);
             }
-        });
+        }));
     }
 
     private void CloseModBrowserStoryboard_Completed(object? sender, object e)
@@ -414,8 +427,7 @@ public sealed partial class InstanceDetailPage : Page
         if (ViewModel != null && EmbeddedModBrowser.HasChanges)
         {
             var projType = EmbeddedModBrowser.ViewModel?.ProjectType ?? "mod";
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, async () =>
-            {
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => AsyncSafe.Fire(async () => {
                 if (string.Equals(projType, "resourcepack", StringComparison.OrdinalIgnoreCase))
                 {
                     ViewModel.LoadResourcePacks();
@@ -433,7 +445,7 @@ public sealed partial class InstanceDetailPage : Page
                         sv?.ChangeView(null, _savedModsScrollOffset, null, disableAnimation: true);
                     }
                 }
-            });
+            }));
         }
     }
 
@@ -478,14 +490,13 @@ public sealed partial class InstanceDetailPage : Page
 
         CloseModrinthBrowserStoryboard.Begin();
 
-        DispatcherQueue.TryEnqueue(async () =>
-        {
+        DispatcherQueue.TryEnqueue(() => AsyncSafe.Fire(async () => {
             await Task.Delay(300);
             if (ModrinthBrowserHostGrid.Visibility == Visibility.Visible)
             {
                 CloseModrinthBrowserStoryboard_Completed(null, EventArgs.Empty);
             }
-        });
+        }));
     }
 
     private void CloseModrinthBrowserStoryboard_Completed(object? sender, object e)
@@ -537,7 +548,9 @@ public sealed partial class InstanceDetailPage : Page
         Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
     }
 
-    private async void ChangeVersion_Click(object sender, RoutedEventArgs e)
+    private void ChangeVersion_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ChangeVersion_ClickAsync(sender, e));
+
+    private async Task ChangeVersion_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
 
@@ -547,8 +560,7 @@ public sealed partial class InstanceDetailPage : Page
         var vm = ((App)Application.Current).Services
             .GetRequiredService<CreateInstanceViewModel>();
         var dialog = new CreateInstanceDialog(vm, current,
-            changeAction: async (state, name, option, progress) =>
-                await ViewModel.ChangeVersionAsync(state, name, option, progress))
+            changeAction: async (state, name, option, progress) => await ViewModel.ChangeVersionAsync(state, name, option, progress))
         { XamlRoot = XamlRoot };
         await dialog.ShowAsync();
 
@@ -560,7 +572,9 @@ public sealed partial class InstanceDetailPage : Page
         }
     }
 
-    private async void DeleteInstance_Click(object sender, RoutedEventArgs e)
+    private void DeleteInstance_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DeleteInstance_ClickAsync(sender, e));
+
+    private async Task DeleteInstance_ClickAsync(object sender, RoutedEventArgs e)
     {
         var confirm = new ContentDialog
         {
@@ -634,7 +648,9 @@ public sealed partial class InstanceDetailPage : Page
         GraphicsModeComboBox.SelectedItem = match ?? GraphicsModeComboBox.Items.OfType<ComboBoxItem>().FirstOrDefault(x => (string)x.Tag == "fancy");
     }
 
-    private async void ExportOptions_Click(object sender, RoutedEventArgs e)
+    private void ExportOptions_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ExportOptions_ClickAsync(sender, e));
+
+    private async Task ExportOptions_ClickAsync(object sender, RoutedEventArgs e)
     {
         var picker = FilePickerHelper.CreateSavePicker(App.MainWindow, "options.txt", ".txt", "Minecraft Options");
         var file = await picker.PickSaveFileAsync();
@@ -809,7 +825,9 @@ public sealed partial class InstanceDetailPage : Page
         }
     }
 
-    private async void UninstallMod_Click(object sender, RoutedEventArgs e)
+    private void UninstallMod_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => UninstallMod_ClickAsync(sender, e));
+
+    private async Task UninstallMod_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         if (sender is FrameworkElement elem && elem.DataContext is InstalledModRow row)
@@ -834,7 +852,9 @@ public sealed partial class InstanceDetailPage : Page
         }
     }
 
-    private async void ImportJar_Click(object sender, RoutedEventArgs e)
+    private void ImportJar_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ImportJar_ClickAsync(sender, e));
+
+    private async Task ImportJar_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         var picker = FilePickerHelper.CreateOpenPicker(App.MainWindow, ".jar");
@@ -859,7 +879,9 @@ public sealed partial class InstanceDetailPage : Page
         e.DragUIOverride.IsContentVisible = true;
     }
 
-    private async void ModsGrid_Drop(object sender, DragEventArgs e)
+    private void ModsGrid_Drop(object sender, DragEventArgs e) => AsyncSafe.Fire(() => ModsGrid_DropAsync(sender, e));
+
+    private async Task ModsGrid_DropAsync(object sender, DragEventArgs e)
     {
         if (ViewModel == null || ViewModel.IsGameRunning) return;
         if (e.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems))
@@ -894,7 +916,9 @@ public sealed partial class InstanceDetailPage : Page
 
     // --- Resource Packs Handlers ---
 
-    private async void ImportResourcePack_Click(object sender, RoutedEventArgs e)
+    private void ImportResourcePack_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ImportResourcePack_ClickAsync(sender, e));
+
+    private async Task ImportResourcePack_ClickAsync(object sender, RoutedEventArgs e)
     {
         var picker = FilePickerHelper.CreateOpenPicker(App.MainWindow, ".zip");
         var file = await picker.PickSingleFileAsync();
@@ -1062,7 +1086,9 @@ public sealed partial class InstanceDetailPage : Page
         return sender as FrameworkElement;
     }
 
-    private async void DeleteResourcePack_Click(object sender, RoutedEventArgs e)
+    private void DeleteResourcePack_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DeleteResourcePack_ClickAsync(sender, e));
+
+    private async Task DeleteResourcePack_ClickAsync(object sender, RoutedEventArgs e)
     {
         var row = FindResourcePack(sender);
         if (row == null) return;
@@ -1118,7 +1144,9 @@ public sealed partial class InstanceDetailPage : Page
         UiAnimationHelper.AnimateDragDropHover(ResourcePacksDropHighlight, false);
     }
 
-    private async void ResourcePacksGrid_Drop(object sender, DragEventArgs e)
+    private void ResourcePacksGrid_Drop(object sender, DragEventArgs e) => AsyncSafe.Fire(() => ResourcePacksGrid_DropAsync(sender, e));
+
+    private async Task ResourcePacksGrid_DropAsync(object sender, DragEventArgs e)
     {
         // C12: reset drag hover highlight on drop
         UiAnimationHelper.AnimateDragDropHover(ResourcePacksDropHighlight, false);
@@ -1144,7 +1172,9 @@ public sealed partial class InstanceDetailPage : Page
 
     // --- Shaders Handlers ---
 
-    private async void ImportShader_Click(object sender, RoutedEventArgs e)
+    private void ImportShader_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ImportShader_ClickAsync(sender, e));
+
+    private async Task ImportShader_ClickAsync(object sender, RoutedEventArgs e)
     {
         var picker = FilePickerHelper.CreateOpenPicker(App.MainWindow, ".zip");
         var file = await picker.PickSingleFileAsync();
@@ -1185,7 +1215,9 @@ public sealed partial class InstanceDetailPage : Page
         return null;
     }
 
-    private async void DeleteShader_Click(object sender, RoutedEventArgs e)
+    private void DeleteShader_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => DeleteShader_ClickAsync(sender, e));
+
+    private async Task DeleteShader_ClickAsync(object sender, RoutedEventArgs e)
     {
         var row = FindShader(sender);
         if (row == null) return;
@@ -1230,7 +1262,9 @@ public sealed partial class InstanceDetailPage : Page
         ViewModel.InitializeResourcePacksAndShaders();
     }
 
-    private async void ShaderChip_Checked(object sender, RoutedEventArgs e)
+    private void ShaderChip_Checked(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ShaderChip_CheckedAsync(sender, e));
+
+    private async Task ShaderChip_CheckedAsync(object sender, RoutedEventArgs e)
     {
         if (sender is RadioButton rb && rb.Tag is string filter)
         {
@@ -1287,11 +1321,10 @@ public sealed partial class InstanceDetailPage : Page
                     if (badge != null)
                     {
                         DispatcherQueue?.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
-                            async () =>
-                            {
+                            () => AsyncSafe.Fire(async () => {
                                 await Task.Delay(1200);
                                 badge.Visibility = Visibility.Collapsed;
-                            });
+                            }));
                     }
                 }
             }
@@ -1340,7 +1373,9 @@ public sealed partial class InstanceDetailPage : Page
         }
     }
 
-    private async void ResourcePackSearch_TextChanged(object sender, TextChangedEventArgs args)
+    private void ResourcePackSearch_TextChanged(object sender, TextChangedEventArgs args) => AsyncSafe.Fire(() => ResourcePackSearch_TextChangedAsync(sender, args));
+
+    private async Task ResourcePackSearch_TextChangedAsync(object sender, TextChangedEventArgs args)
     {
         if (sender is TextBox textBox)
         {
@@ -1422,7 +1457,9 @@ public sealed partial class InstanceDetailPage : Page
         UiAnimationHelper.AnimateDragDropHover(ShadersDropHighlight, false);
     }
 
-    private async void ShadersGrid_Drop(object sender, DragEventArgs e)
+    private void ShadersGrid_Drop(object sender, DragEventArgs e) => AsyncSafe.Fire(() => ShadersGrid_DropAsync(sender, e));
+
+    private async Task ShadersGrid_DropAsync(object sender, DragEventArgs e)
     {
         // C12: reset drag hover highlight on drop
         UiAnimationHelper.AnimateDragDropHover(ShadersDropHighlight, false);

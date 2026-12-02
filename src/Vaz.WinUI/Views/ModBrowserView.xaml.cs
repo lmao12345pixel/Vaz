@@ -42,20 +42,32 @@ public sealed partial class ModBrowserView : UserControl
         ViewModel.ItemsPrependedAtHead += ViewModel_ItemsPrependedAtHead;
         ((INotifyCollectionChanged)ViewModel.FilterChips).CollectionChanged += FilterChips_CollectionChanged;
 
-        Unloaded += (_, _) =>
+        Loaded += ModBrowserView_Loaded;
+        Unloaded += ModBrowserView_Unloaded;
+    }
+
+    private void ModBrowserView_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsShimmerLoading)
         {
-            ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
-            ViewModel.ItemsTrimmedFromHead -= ViewModel_ItemsTrimmedFromHead;
-            ViewModel.ItemsPrependedAtHead -= ViewModel_ItemsPrependedAtHead;
-            ((INotifyCollectionChanged)ViewModel.FilterChips).CollectionChanged -= FilterChips_CollectionChanged;
-            if (_listScrollViewer != null)
-            {
-                _listScrollViewer.ViewChanged -= ListScrollViewer_ViewChanged;
-            }
-            ShimmerStoryboard.Stop();
-            BlinkCursorStoryboard.Stop();
-            FilterChipsEntranceStoryboard.Stop();
-        };
+            ShimmerStoryboard.Begin();
+        }
+    }
+
+    private void ModBrowserView_Unloaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        ViewModel.ItemsTrimmedFromHead -= ViewModel_ItemsTrimmedFromHead;
+        ViewModel.ItemsPrependedAtHead -= ViewModel_ItemsPrependedAtHead;
+        ((INotifyCollectionChanged)ViewModel.FilterChips).CollectionChanged -= FilterChips_CollectionChanged;
+        if (_listScrollViewer != null)
+        {
+            _listScrollViewer.ViewChanged -= ListScrollViewer_ViewChanged;
+        }
+        ShimmerStoryboard.Stop();
+        BlinkCursorStoryboard.Stop();
+        FilterChipsEntranceStoryboard.Stop();
+        FadeInResultsStoryboard.Stop();
     }
 
     public async Task InitializeForInstanceAsync(string? instanceId, string projectType = "mod")
@@ -156,11 +168,13 @@ public sealed partial class ModBrowserView : UserControl
         {
             if (ViewModel.IsShimmerLoading)
             {
+                ShimmerPanel.Visibility = Visibility.Visible;
                 ShimmerStoryboard.Begin();
             }
             else
             {
                 ShimmerStoryboard.Stop();
+                ShimmerPanel.Visibility = Visibility.Collapsed;
                 FadeInResultsStoryboard.Begin();
             }
         }
@@ -294,7 +308,9 @@ public sealed partial class ModBrowserView : UserControl
         _listScrollViewer.ChangeView(null, newOffset, null, disableAnimation: true);
     }
 
-    private async void ModCard_InstallClick(object? sender, SearchHitRow row)
+    private void ModCard_InstallClick(object? sender, SearchHitRow row) => AsyncSafe.Fire(() => ModCard_InstallClickAsync(sender, row));
+
+    private async Task ModCard_InstallClickAsync(object? sender, SearchHitRow row)
     {
         var reqDeps = ModCatalogData.GetRequiredDependencies(row.Slug);
         if (reqDeps.Count > 0)
@@ -315,7 +331,9 @@ public sealed partial class ModBrowserView : UserControl
         _pendingRowForInstall = null;
     }
 
-    private async void ConfirmDependencyPrompt_Click(object sender, RoutedEventArgs e)
+    private void ConfirmDependencyPrompt_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ConfirmDependencyPrompt_ClickAsync(sender, e));
+
+    private async Task ConfirmDependencyPrompt_ClickAsync(object sender, RoutedEventArgs e)
     {
         DependencyPromptOverlay.Visibility = Visibility.Collapsed;
         if (_pendingRowForInstall != null)
