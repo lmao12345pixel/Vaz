@@ -1,5 +1,9 @@
 # V.A.Z — Agent System
 
+> **Mới vào dự án?** Đọc [`docs/AGENT-ORIENTATION.md`](docs/AGENT-ORIENTATION.md) trước — 5 phút:
+> bản đồ cây thư mục, kiến trúc, 3 luồng chính, hợp đồng làm việc với Master, và 9 cạm bẫy
+> đã trả giá. Tài liệu này chỉ quy định vai trò và quy trình của hệ agent.
+
 ## Bối cảnh
 
 V.A.Z là Minecraft client/launcher lấy cảm hứng từ Luna Client, Valiant Client, Prism Launcher.
