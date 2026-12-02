@@ -165,6 +165,12 @@ public partial class App : Application
         try
         {
             var settingsService = Services.GetRequiredService<ISettingsService>();
+
+            // Subscribe BEFORE loading: bỏ qua lần phát SettingsChanged do chính LoadAsync này sinh ra
+            // (nếu không, settings được áp 2 lần: một từ lõi ở thread nền, một ở đây).
+            var initialLoad = true;
+            settingsService.SettingsChanged += ApplySettingsToWindow;
+
             var globalSettings = await settingsService.LoadAsync();
 
             // Chuyển theme/accent/reduce-motion từ file settings sang hiện tại.
@@ -177,13 +183,35 @@ public partial class App : Application
                 // Gắn shell theme nếu chưa gắn (có thể đã ở OnLaunched từ AttachShell)
                 AppThemeManager.AttachShell((FrameworkElement)window.Content);
                 window.ApplySettings(globalSettings);
-
-                // Lắng nghe SettingsChanged để update UI luôn khi user toggle settings sau này.
-                settingsService.SettingsChanged += (s) => window.ApplySettings(s);
             }
+            initialLoad = false;
 
             // Initialize notifications (fire-and-forget)
             _ = Services.GetRequiredService<INotificationService>().InitializeAsync();
+
+            void ApplySettingsToWindow(GlobalSettings s)
+            {
+                if (initialLoad)
+                {
+                    return;
+                }
+
+                // Lõi đọc/ghi settings trên thread nền và phát event từ chính thread đó. Áp UI
+                // phải nằm trên UI thread, nếu không WinUI ném COMException 0x8001010E.
+                var target = MainWindow;
+                if (target == null)
+                {
+                    return;
+                }
+
+                if (Dispatcher is { } dispatcher && !dispatcher.HasThreadAccess)
+                {
+                    dispatcher.TryEnqueue(() => target.ApplySettings(s));
+                    return;
+                }
+
+                target.ApplySettings(s);
+            }
         }
         catch (Exception ex)
         {

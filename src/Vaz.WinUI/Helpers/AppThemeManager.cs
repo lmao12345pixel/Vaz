@@ -76,6 +76,24 @@ public static class AppThemeManager
     public static void AttachShell(FrameworkElement root)
     {
         _shellRoot = root;
+
+        if (App.Dispatcher is { } dispatcher && !dispatcher.HasThreadAccess)
+        {
+            dispatcher.TryEnqueue(() =>
+            {
+                ApplyShellTheme();
+                ApplyAccentToThemeDictionaries(Accents[CurrentAccent]);
+            });
+            return;
+        }
+
+        ApplyShellTheme();
+        ApplyAccentToThemeDictionaries(Accents[CurrentAccent]);
+    }
+
+    /// <summary>Áp surface + accent của theme hiện tại. Chỉ được gọi trên UI thread.</summary>
+    private static void ApplyThemeAndAccent()
+    {
         ApplyShellTheme();
         ApplyAccentToThemeDictionaries(Accents[CurrentAccent]);
     }
@@ -84,20 +102,41 @@ public static class AppThemeManager
     public static void SetTheme(string theme)
     {
         CurrentTheme = NormalizeTheme(theme);
-        ApplyShellTheme();
-        ApplyAccentToThemeDictionaries(Accents[CurrentAccent]);
 
-        // ThemeResource bên trong theme dictionary có thể được WinUI đánh giá lại sau khi
-        // RequestedTheme đổi; áp lại accent ở tick kế tiếp để màu accent không bị reset.
-        App.Dispatcher?.TryEnqueue(() => ApplyAccentToThemeDictionaries(Accents[CurrentAccent]));
+        // RPC_E_WRONG_THREAD (0x8001010E): SetTheme vừa được gọi từ thread nền (lõi đọc
+        // settings.json rồi phát SettingsChanged) lẫn từ UI. Nếu không ở UI thread, dồn cả
+        // chuỗi thao tác ResourceDictionary vào một lượt duy nhất trên UI thread — xếp hàng
+        // từng lần gọi thì thứ tự áp theme/accent có thể bị đảo.
+        if (App.Dispatcher is not { } dispatcher || !dispatcher.HasThreadAccess)
+        {
+            App.Dispatcher?.TryEnqueue(ApplyThemeAndAccent);
+            return;
+        }
+
+        ApplyThemeAndAccent();
     }
 
     /// <summary>Đổi accent và áp ngay lập tức cho cả Light lẫn Dark dictionary.</summary>
     public static void SetAccent(string accent)
     {
         CurrentAccent = NormalizeAccent(accent);
-        var palette = Accents[CurrentAccent];
 
+        // Cùng lý do như SetTheme: WinUI ResourceDictionary chỉ được chạm trên UI thread.
+        if (App.Dispatcher is not { } dispatcher || !dispatcher.HasThreadAccess)
+        {
+            App.Dispatcher?.TryEnqueue(() =>
+            {
+                CurrentAccent = NormalizeAccent(accent);
+                ApplyAccentCore(Accents[CurrentAccent]);
+            });
+            return;
+        }
+
+        ApplyAccentCore(Accents[CurrentAccent]);
+    }
+
+    private static void ApplyAccentCore(AccentColors palette)
+    {
         SetAppBrushColor("VazAccentBrush", palette.Primary);
         SetAppBrushColor("VazAccentHoverBrush", palette.Hover);
         SetAppBrushColor("VazAccentPressedBrush", palette.Pressed);

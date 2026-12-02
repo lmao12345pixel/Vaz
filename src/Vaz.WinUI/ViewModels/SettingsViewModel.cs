@@ -390,6 +390,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
         catch (Exception ex)
         {
+            System.Diagnostics.Debug.WriteLine($"[SETTINGS] Không tải được cài đặt: {ex}");
             HasError = true;
             ErrorMessage = ex.Message;
             StatusText = "Không tải được cài đặt.";
