@@ -16,12 +16,18 @@ namespace Vaz.UiTests;
 /// Đây KHÔNG thay thế việc Master nhìn bằng mắt. Nó chỉ trả lời: màn hình có mở được,
 /// có đúng thành phần chính, có treo không, có phát sinh crash không.
 /// </summary>
-[Collection("ui-smoke")]
+/// <summary>Fixture riêng cho walkthrough: app mới hoàn toàn, không bị state của test khác.</summary>
+public sealed class UiAloneFixture : UiSmokeFixture
+{
+}
+
+[Collection("ui-alone")]
+[TestCaseOrderer("Vaz.UiTests.UiTestOrderer", "Vaz.UiTests")]
 public sealed class UiSmokeTests
 {
     private readonly UiSmokeFixture _ui;
 
-    public UiSmokeTests(UiSmokeFixture ui) => _ui = ui;
+    public UiSmokeTests(UiAloneFixture ui) => _ui = ui;
 
     private const string InstancesSubtitle = "Quản lý và khởi chạy các bản cài đặt Minecraft.";
     private const string AccountsSubtitle =
@@ -36,6 +42,10 @@ public sealed class UiSmokeTests
     [Fact(DisplayName = "Walkthrough: 6 màn hình chính")]
     public void Walkthrough_All_Screens()
     {
+        _ui.RecoverTree(force: true); // ép chu kỳ chuông: đảm bảo cây UIA đăng ký lại
+        UiSmokeFixture.Settle(1500); // app có thể khởi động ngay trên Settings (lưu trang cuối) — đợi nạp xong
+        _ui.RefreshWindow();
+
         // ---------- 1. Khởi động ----------
         Assert.False(_ui.App.HasExited, "Tiến trình thoát ngay sau khi khởi động.");
         _ui.WaitUntilResponsive(TimeSpan.FromSeconds(15));
@@ -43,7 +53,9 @@ public sealed class UiSmokeTests
         _ui.Shot("01. Cửa sổ chính sau khởi động", "main-window");
 
         // ---------- 2. Instances ----------
-        _ui.ClickNav("Instances");
+        // Lần điều hướng ĐẦU TIÊN có thể chậm: app lưu trang cuối (Settings) và đang bận
+        // quét Java/versions lúc mới mở — cho wait dài hơn mặc định 10s.
+        _ui.ClickNav("Instances", TimeSpan.FromSeconds(35));
         UiSmokeFixture.Settle(900);
         var grid = _ui.Window.FindFirstDescendant(cf => cf.ByAutomationId("InstanceGrid"));
         Assert.True(grid is not null, "Không tìm thấy InstanceGrid — trang Instances không render.");
@@ -88,6 +100,12 @@ public sealed class UiSmokeTests
         UiSmokeFixture.Settle(900);
         _ui.Shot("06. Trung tâm thông báo", "notification-center");
 
+        // Flyout bắt buộc phải đóng trước khi test khác chạy: khi flyout mở, cây UIA
+        // của cửa sổ chính bị cắt gọn và mọi tra cứu theo tên trả về rỗng.
+        _ui.CloseNotificationFlyout();
+        _ui.WaitUntilGone("Trung tâm thông báo", TimeSpan.FromSeconds(8),
+            "Flyout thông báo không đóng được bằng cú bấm ra ngoài.");
+
         // ---------- 7. Không phát sinh crash ----------
         var crash = _ui.ReadNewCrashLog();
         if (!string.IsNullOrWhiteSpace(crash))
@@ -99,21 +117,38 @@ public sealed class UiSmokeTests
             $"Có lỗi mới ghi vào crash.txt trong lúc chạy. Xem {_ui.EvidenceDir}\\new-crash-log.txt");
     }
 
-    /// <summary>Kích hoạt một phần tử: ưu tiên Invoke (đúng với ItemClick/Button), rồi mới tới chuột.</summary>
+    /// <summary>
+    /// Kích hoạt một phần tử: Invoke → LegacyIAccessible → chuột, mỗi bước bắt lỗi riêng
+    /// (LegacyIAccessible.DoDefaultAction có thể ném InvalidOperationException tức thì).
+    /// </summary>
     private static void OpenItem(AutomationElement element)
     {
-        var invoke = element.Patterns.Invoke.PatternOrDefault;
-        if (invoke is not null)
+        try
         {
-            invoke.Invoke();
-            return;
+            var invoke = element.Patterns.Invoke.PatternOrDefault;
+            if (invoke is not null)
+            {
+                invoke.Invoke();
+                return;
+            }
+        }
+        catch
+        {
+            // rơi xuống phương án kế
         }
 
-        var legacy = element.Patterns.LegacyIAccessible.PatternOrDefault;
-        if (legacy is not null)
+        try
         {
-            legacy.DoDefaultAction();
-            return;
+            var legacy = element.Patterns.LegacyIAccessible.PatternOrDefault;
+            if (legacy is not null)
+            {
+                legacy.DoDefaultAction();
+                return;
+            }
+        }
+        catch
+        {
+            // rơi xuống phương án kế
         }
 
         element.Click();

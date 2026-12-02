@@ -6,6 +6,7 @@ using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Capturing;
 using FlaUI.Core.Definitions;
 using FlaUI.UIA3;
+using Xunit.Sdk;
 
 namespace Vaz.UiTests;
 
@@ -13,7 +14,7 @@ namespace Vaz.UiTests;
 /// Khởi chạy ứng dụng thật (Vaz.WinUI.exe) một lần cho cả bộ smoke test,
 /// chụp ảnh từng bước vào docs/evidence/ui-smoke/&lt;timestamp&gt;/ và sinh index.html.
 /// </summary>
-public sealed class UiSmokeFixture : IDisposable
+public class UiSmokeFixture : IDisposable
 {
     private readonly List<(string File, string Title)> _shots = new();
     private readonly long _crashLogLengthBefore;
@@ -21,16 +22,19 @@ public sealed class UiSmokeFixture : IDisposable
 
     public Application App { get; }
     public UIA3Automation Automation { get; }
-    public Window Window { get; }
+    public Window Window { get; private set; }
     public string EvidenceDir { get; }
     public string ExePath { get; }
+
+    private static int _fixtureCount;
 
     public UiSmokeFixture()
     {
         ExePath = LocateExe();
         var repoRoot = FindRepoRoot();
+        var suffix = _fixtureCount == 0 ? "" : $"-{++_fixtureCount}";
         EvidenceDir = Path.Combine(repoRoot, "docs", "evidence", "ui-smoke",
-            DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+            DateTime.Now.ToString("yyyyMMdd-HHmmss") + suffix);
         Directory.CreateDirectory(EvidenceDir);
 
         KillRunningInstances();
@@ -46,6 +50,66 @@ public sealed class UiSmokeFixture : IDisposable
 
         Window = window;
         WaitUntilResponsive();
+        CaptureBellRect();
+    }
+
+    /// <summary>Tọa độ nút chuông lưu từ lúc khởi động (cây UIA còn nguyên) — dùng để hồi phục cây.</summary>
+    public System.Drawing.Rectangle BellRect { get; private set; }
+
+    private void CaptureBellRect()
+    {
+        try
+        {
+            var bell = Window.FindFirstDescendant(cf => cf.ByAutomationId("NotificationBellButton"));
+            if (bell is not null) BellRect = bell.BoundingRectangle;
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Hồi phục cây UIA nếu bị cắt: sau popup/đổi theme/chuyển bước wizard, Window scope
+    /// có thể chỉ còn titlebar. Chu kỳ mở+đóng flyout thông báo làm WinUI đăng ký lại cây
+    /// (kiểm chứng 2026-12-02: 3 phần tử → 157 phần tử). Không làm gì nếu cây còn sống.
+    /// </summary>
+    public bool RecoverTree(bool force = false)
+    {
+        var before = CountWindowButtons();
+        var result = RecoverTreeCore(force);
+        try
+        {
+            File.AppendAllText(Path.Combine(EvidenceDir, "recover-diag.txt"),
+                $"{DateTime.Now:HH:mm:ss.fff} force={force} before={before} result={result}\n");
+        }
+        catch { }
+        return result;
+    }
+
+    private int CountWindowButtons()
+    {
+        try { return Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Button)).Length; }
+        catch { return -1; }
+    }
+
+    private bool RecoverTreeCore(bool force)
+    {
+        if (!force)
+        {
+            var probe = Window.FindFirstDescendant(cf => cf.ByName("Instances"))
+                       ?? Window.FindFirstDescendant(cf => cf.ByName("Settings"))
+                       ?? Window.FindFirstDescendant(cf => cf.ByName("Cài đặt"));
+            if (probe is not null && !probe.IsOffscreen) return true; // cây còn sống
+        }
+
+        if (BellRect.IsEmpty) return false;
+
+        BringToFront();
+        var cx = (int)(BellRect.X + BellRect.Width / 2);
+        var cy = (int)(BellRect.Y + BellRect.Height / 2);
+        FlaUI.Core.Input.Mouse.Click(new System.Drawing.Point(cx, cy));
+        Settle(900);
+        CloseNotificationFlyout();
+        Settle(400);
+        return Window.FindFirstDescendant(cf => cf.ByName("Instances")) is not null;
     }
 
     /// <summary>
@@ -119,6 +183,18 @@ public sealed class UiSmokeFixture : IDisposable
         Thread.Sleep(250);
     }
 
+    /// <summary>
+    /// Lấy lại phần tử cửa sổ chính từ tiến trình. Sau khi flyout/popup WinUI mở rồi đóng,
+    /// phần tử Window đã cache có thể trỏ vào cây UIA cũ — tra cứu theo TÊN trả về rỗng dù
+    /// app hiển thị bình thường (tra cứu theo AutomationId vẫn chạy). Phải làm mới trước khi
+    /// test kế tiếp dùng Window.
+    /// </summary>
+    public void RefreshWindow()
+    {
+        var fresh = App.GetMainWindow(Automation, TimeSpan.FromSeconds(10));
+        if (fresh is not null) Window = fresh;
+    }
+
     /// <summary>Tìm phần tử theo tên hiển thị (Name của UIA).</summary>
     public AutomationElement? FindByName(string name, TimeSpan? timeout = null)
     {
@@ -148,9 +224,9 @@ public sealed class UiSmokeFixture : IDisposable
     }
 
     /// <summary>Bấm một mục điều hướng bên trái (Instances / Accounts / Settings).</summary>
-    public void ClickNav(string label)
+    public void ClickNav(string label, TimeSpan? timeout = null)
     {
-        var item = RequireByName(label, "điều hướng");
+        var item = RequireByName(label, "điều hướng", timeout);
         try
         {
             var selection = item.Patterns.SelectionItem.PatternOrDefault;
@@ -177,6 +253,71 @@ public sealed class UiSmokeFixture : IDisposable
 
         Shot($"KHÔNG chuyển trang — vẫn thấy: {name}", "fail-navigation");
         throw new Xunit.Sdk.XunitException(failureMessage + $" Ảnh: {EvidenceDir}");
+    }
+
+    /// <summary>
+    /// Đóng flyout thông báo bằng cú bấm chuột ra vùng trống của trang (light-dismiss).
+    ///
+    /// PHÁT HIỆN THỰC ĐO (probe 2026-12-02): khi flyout thông báo mở, cây UIA của cửa sổ
+    /// chính sụp còn ~10 phần tử (popup + nút titlebar) — mọi tra cứu theo TÊN vào nội dung
+    /// app trả về rỗng, kể cả nút chuông; Invoke chuông lần 2 KHÔNG đóng flyout. Chỉ cú bấm
+    /// chuột ngoài flyout mới đóng được, và cây UIA hồi phục đầy đủ ngay sau đó.
+    /// </summary>
+    public void CloseNotificationFlyout()
+    {
+        try
+        {
+            var rect = Window.BoundingRectangle;
+            // vùng trống bên trái trang, tránh đè nav item / thẻ instance
+            var x = (int)(rect.X + rect.Width * 0.15);
+            var y = (int)(rect.Y + rect.Height * 0.55);
+            FlaUI.Core.Input.Mouse.Click(new System.Drawing.Point(x, y));
+        }
+        catch
+        {
+            // không click được theo tọa độ — thử phím ESC qua keyboard hook không đáng tin ở đây
+        }
+
+        Settle(800);
+        RefreshWindow();
+    }
+
+    /// <summary>
+    /// Chẩn đoán: đếm số phần tử UIA tra cứu được sau mỗi giây (dùng sau khi đổi theme/popup).
+    /// Ghi kết quả ra file trong EvidenceDir để đọc sau khi chạy.
+    /// </summary>
+    public void DiagnoseTreeRecovery(string label, int seconds)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"$[{label}] — bắt đầu {DateTime.Now:HH:mm:ss}");
+        for (var i = 1; i <= seconds; i++)
+        {
+            var comboCount = 0;
+            var nameHit = false;
+            try
+            {
+                comboCount = Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.ComboBox)).Length;
+                var probe = Window.FindFirstDescendant(cf => cf.ByName("Settings"));
+                nameHit = probe is not null;
+            }
+            catch (Exception ex)
+            {
+                sb.AppendLine($"  t={i}s: EXCEPTION {ex.GetType().Name}");
+                Thread.Sleep(1000);
+                continue;
+            }
+
+            sb.AppendLine($"  t={i}s: combos={comboCount} byName(Settings)={nameHit} descendants={CountDescendants()}");
+            Thread.Sleep(1000);
+        }
+
+        File.WriteAllText(Path.Combine(EvidenceDir, $"tree-diag-{Slug(label)}.txt"), sb.ToString());
+    }
+
+    private int CountDescendants()
+    {
+        try { return Window.FindAllDescendants(cf => cf.ByControlType(FlaUI.Core.Definitions.ControlType.Button)).Length; }
+        catch { return -1; }
     }
 
     /// <summary>Dừng một chút để animation/binding kịp hoàn tất.</summary>
@@ -300,6 +441,12 @@ public sealed class UiSmokeFixture : IDisposable
 }
 
 [CollectionDefinition("ui-smoke", DisableParallelization = true)]
+[TestCaseOrderer("Vaz.UiTests.UiTestOrderer", "Vaz.UiTests")]
 public sealed class UiSmokeCollection : ICollectionFixture<UiSmokeFixture>
+{
+}
+
+[CollectionDefinition("ui-alone", DisableParallelization = true)]
+public sealed class UiAloneCollection : ICollectionFixture<UiAloneFixture>
 {
 }
