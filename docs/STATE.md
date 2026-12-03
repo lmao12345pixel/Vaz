@@ -15,7 +15,7 @@
 | Build warnings | **0** (Debug, `--no-incremental`) | `dotnet build Vaz.sln` |
 | Static check | PASSED (build + test + agent config) | `scripts/check.ps1 -Scope static` |
 | UI smoke (FlaUI) | **1/1 pass**, 6 ảnh | `dotnet test tests/Vaz.UiTests/Vaz.UiTests.csproj` |
-| Playwright E2E | **HỎNG toàn bộ, không bảo vệ app** | `tests/web-e2e/` test trang HTML mẫu trong `docs/design-preview/`, không test WinUI |
+| Playwright E2E | **ĐÃ XÓA 2026-12-03** (P0 #6) | Cổng đỏ, chỉ test trang HTML mẫu — không bảo vệ app. UI thật do `tests/Vaz.UiTests` lo |
 
 
 ## Việc còn mở
@@ -74,7 +74,6 @@ Tổng: 4/19 contracts đã có code, 15/19 chưa triển khai.
 | WinUI .cs + .xaml tổng | 26,900 lines |
 | Unit test files | 43 files, 10,573 lines |
 | UI test project | `tests/Vaz.UiTests` (ngoài `Vaz.sln`) |
-| E2E test specs | 19 files, chỉ test trang HTML mẫu — không bảo vệ app |
 | Automation scripts | 108 files (.ps1/.mjs) |
 | Total .cs + .xaml (src + tests) | 221 files |
 | Largest file | `InstanceDetailViewModel.cs` 1,805 + `InstanceDetailViewModel.ResourcePacksShaders.cs` 995 = 2,800 lines |

@@ -129,8 +129,8 @@ ModBrowser search → ModrinthClient → chọn version/file → giải quyết 
   pooling, DI `MinecraftLauncher` vào `InstanceManager`, song song hóa, Java/Adoptium).
   **Không trộn chúng vào commit của bạn.** Commit riêng theo chủ đề khi được giao.
 - ~139 file untracked (script debug, build log) — bỏ qua, đừng dọn nếu không được giao.
-- P0 còn mở duy nhất: **#6 xóa `tests/web-e2e/`** (338 test Playwright chết, chỉ test
-  trang HTML mẫu, cần Master go vì không hoàn tác được). Chưa xóa thì đừng sửa nó.
+- P0 đã xong toàn bộ 7 mục. Cổng Playwright (`tests/web-e2e/`, 19 spec) đã xóa 2026-12-03 —
+  UI thật do `tests/Vaz.UiTests` lo.
 
 Tài liệu trạng thái chi tiết: [`STATE.md`](STATE.md) — cập nhật 2026-12-02, số liệu đo trực tiếp.
 Đánh giá điểm mạnh/yếu: [`evidence/audit-2026-12-02/report.md`](evidence/audit-2026-12-02/report.md).
@@ -147,7 +147,7 @@ Tài liệu trạng thái chi tiết: [`STATE.md`](STATE.md) — cập nhật 20
 | 4 | App **lưu trang cuối** — có thể mở ngay trang Settings | Lần điều hướng đầu chậm (đang quét Java); test UI chờ tới 35s |
 | 5 | `Grid` thường không có automation peer | UIA không thấy — tìm nút con có peer (`CardButton`) thay vì container |
 | 6 | `LegacyIAccessible.DoDefaultAction` ném lỗi tức thì trên một số nút | Helper `Open()` bắt lỗi từng bước: Invoke → Legacy → chuột |
-| 7 | `MIN_TESTS` là sàn; `tests/web-e2e` ĐỎ và không phải gate | Đừng "sửa" CI cho khớp số; đừng cố làm web-e2e xanh |
+| 7 | `MIN_TESTS` là sàn chống xóa test, không phải số chính xác | Đừng "sửa" CI cho khớp số test hiện tại |
 | 8 | Web prototype = **executable spec** — feature UI chốt behavior trên web TRƯỚC khi port WinUI | Port trước spec = làm hai lần. Xem `agent-workflow.md` |
 | 9 | Ảnh chụp UIA phải `BringToFront()` trước | Không làm → chụp nhầm app khác đang che — đã từng xảy ra |
 

@@ -1,5 +1,7 @@
 param(
-    [ValidateSet("static", "web", "all")]
+    # "web" (Playwright) đã xóa 2026-12-03 (P0 #6): cổng đó đỏ và chỉ test trang
+    # HTML mẫu trong docs/design-preview, không test app WinUI.
+    [ValidateSet("static", "all")]
     [string]$Scope = "static"
 )
 
@@ -35,12 +37,9 @@ function Invoke-StaticCheck {
 }
 
 function Invoke-WebCheck {
-    Write-Host "==> web: Playwright" -ForegroundColor Cyan
-    & (Join-Path $PSScriptRoot "check-web.ps1")
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "WEB CHECK FAILED: Playwright evidence unavailable or failing" -ForegroundColor Red
-        exit $LASTEXITCODE
-    }
+    # Cổng Playwright đã bị xóa (P0 #6, 2026-12-03). Giữ hàm rỗng để -Scope all
+    # vẫn chạy được với các script cũ đang gọi.
+    Write-Host "web: skipped — Playwright gate removed 2026-12-03 (P0 #6)" -ForegroundColor Yellow
 }
 
 try {
@@ -50,7 +49,7 @@ try {
         Invoke-StaticCheck
     }
 
-    if ($Scope -eq "web" -or $Scope -eq "all") {
+    if ($Scope -eq "all") {
         Invoke-WebCheck
     }
 

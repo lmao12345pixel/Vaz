@@ -40,7 +40,6 @@ src/Vaz.WinUI/                   # WinUI 3 desktop app (MVVM)
   Models/                        # UI-specific models
 tests/Vazer.Core.Tests/          # xUnit test suite (518 tests)
 tests/Vaz.UiTests/               # FlaUI UI smoke walkthrough (not in Vaz.sln)
-tests/web-e2e/                   # Playwright specs for the HTML prototype (red, not a gate)
 docs/                            # Contracts, evidence, plans, design tokens
 website/                         # Skin viewer site (static HTML/JS)
 scripts/                         # PowerShell check scripts (static, web, runtime)
@@ -104,8 +103,7 @@ dotnet build Vaz.sln                # Build (0 warning, WinUI bật TreatWarning
 dotnet test Vaz.sln                 # Chạy 518 xUnit tests
 dotnet test tests/Vaz.UiTests       # UI smoke trên app thật (cần desktop session, ngoài sln)
 .\scripts\check.ps1 -Scope static   # Build + test + validate agent config
-npm run check:web                   # Playwright E2E (cần npm install + chromium)
-npm run check:all                   # static + web
+npm run check:all                   # như static (web đã xóa 2026-12-03)
 ```
 
 CI (`ci.yml`): build Debug → test → verify tổng test ≥ 460 (MIN_TESTS).
@@ -115,7 +113,7 @@ CI (`ci.yml`): build Debug → test → verify tổng test ≥ 460 (MIN_TESTS).
 - **Namespace:** `Vazer.Core.<Folder>` cho core, `Vaz.WinUI.<Folder>` cho UI.
 - **Interface:** tiền tố `I` (IGameLauncher, IInstanceManager).
 - **Test:** đặt trong `tests/Vazer.Core.Tests/`, tên `<ClassName>Tests.cs`.
-- **Test E2E web:** đặt trong `tests/web-e2e/`, tên `<feature>.spec.ts`.
+- **Test UI app:** đặt trong `tests/Vaz.UiTests/` (FlaUI). Web gate Playwright đã xóa 2026-12-03.
 - **Evidence:** báo cáo + screenshot lưu tại `docs/evidence/dot<N>/`.
 - **Commit:** mỗi mục một commit riêng, đánh số theo đợt (ví dụ 18.3a.2).
 - **Style:** `.editorconfig` quy định indent 4 spaces, LF, UTF-8, `var` preferred.

@@ -38,7 +38,6 @@ WEB_SPEC → WEB_VALIDATED → APP_IMPLEMENTED → PARITY_VERIFIED
 | `docs/design/tokens.json` | Design tokens dùng chung |
 | `.agent/tasks/` | Task ledger, phase hiện tại, evidence |
 | `.agent/parity/` | Parity checklist theo feature |
-| `tests/web-e2e/` | Playwright runtime tests cho web |
 
 ## Luồng feature UI
 
@@ -54,7 +53,7 @@ Orchestrator
   ▼
 Web Developer
   ├─ implement docs/design-preview/
-  ├─ thêm Playwright test trong tests/web-e2e/
+  ├─ tự test tay trên trình duyệt, chụp ảnh làm evidence
   └─ cập nhật Developer Report
   │
   ▼
@@ -143,8 +142,11 @@ port WinUI khi contract chưa `WEB_VALIDATED`.
 ### Bước 3 — Web Developer
 
 Implement `docs/design-preview/` theo contract; dùng `docs/design/tokens.json`;
-thêm/cập nhật Playwright test trong `tests/web-e2e/`; chạy `npx playwright test`
-(hoặc `npm run check:web`) và dán output thật. Không được xoá/sửa test để ép pass.
+tự test tay trên trình duyệt và chụp ảnh làm evidence.
+
+> Cổng Playwright (`tests/web-e2e/`) đã bị xóa 2026-12-03 (P0 #6): nó đỏ toàn bộ và chỉ
+> test trang HTML mẫu, không phản ánh app. Web prototype vẫn là spec, nhưng runtime verify
+> là việc **test tay có ảnh** — không còn gate tự động cho web.
 Cập nhật Developer Report; **không** tự đặt `WEB_VALIDATED`.
 
 ### Bước 4 — Web Verifier
@@ -186,13 +188,11 @@ Dùng `team/developer` và `verifier`. Vẫn bắt buộc Verification Contract;
 
 ```bash
 npm run check:static   # dotnet build + dotnet test + validate agents
-npm run check:web      # Playwright gate: chromium + mobile-chrome + contract/token checks
-npm run check:runtime  # alias tương thích của check:web
-npm run check:all      # static + web gate
+npm run check:all      # như static (web gate đã xóa 2026-12-03)
 ```
 
-`check:static` pass **không** chứng minh UI/flow hoạt động. `check:web` chỉ có giá trị
-khi Playwright thực sự chạy và pass; thiếu runner → `WEB CHECK NOT_CONFIGURED`/`BLOCKED`.
+`check:static` pass **không** chứng minh UI/flow hoạt động. Giao diện thật do
+`dotnet test tests/Vaz.UiTests` (FlaUI, 4 test) lo — nhưng vẫn không thay được mắt người.
 
 ## Handoff Template
 

@@ -49,7 +49,6 @@ Vaz.sln
 ├── src/Vaz.WinUI            # WinUI 3 desktop app (MVVM)
 ├── tests/Vazer.Core.Tests   # xUnit suite (518 tests)
 ├── tests/Vaz.UiTests        # FlaUI smoke walkthrough (not in Vaz.sln)
-├── tests/web-e2e            # Playwright runtime tests for the web prototype
 ├── docs/                    # Contracts, feature docs, design tokens, evidence
 ├── website/                 # Skin viewer site
 ├── CHANGELOG.md             # Release history
@@ -78,7 +77,6 @@ Vaz.sln
 dotnet build Vaz.sln              # 0 warning, 0 error
 dotnet test  Vaz.sln              # 518/518 pass
 .\scripts\check.ps1 -Scope static # build + test + agent config gate
-npm run check:web                 # Playwright gate (needs npm install + chromium)
 ```
 
 ## Using the library

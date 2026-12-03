@@ -26,22 +26,17 @@ npm run check:static
 # hoặc
 .\scripts\check.ps1
 
-# Web gate: contract/token/JS + Playwright (chromium + mobile-chrome)
-npm run check:web
+# UI smoke trên app WinUI thật (FlaUI, cần desktop session)
+dotnet test tests/Vaz.UiTests/Vaz.UiTests.csproj
 
-# Alias runtime web (delegate sang check:web)
-npm run check:web
-
-# Static + web gate
+# Static + (web gate đã xóa 2026-12-03 — P0 #6)
 npm run check:all
 ```
 
 - `check:static` không chứng minh UI/flow hoạt động.
-- `check:web` chạy Playwright (chromium + mobile-chrome) sau khi kiểm tra contract/token/JS;
-  chỉ pass khi 3 test ưu tiên thật sự pass.
-- `check:runtime` là alias tương thích của `check:web`. Nếu thiếu
-  `node_modules/@playwright/test` hoặc `playwright.config.ts`, check in `NOT_CONFIGURED`
-  (exit 2); khi đó AC `RUNTIME` là **BLOCKED**.
+- **Cổng web (`check:web` / `check:runtime`) đã xóa 2026-12-03 (P0 #6)**: cổng đó đỏ toàn bộ
+  và chỉ test trang HTML mẫu, không phản ánh app WinUI. Hai tầng web dưới đây giữ lại làm
+  tài liệu lịch sử — **không còn chạy được**. Runtime evidence cho web giờ là **ảnh chụp test tay**.
 - Không có warning nào được bỏ qua hoặc tắt.
 
 ## Phân loại bằng chứng (bắt buộc)
@@ -79,10 +74,10 @@ dotnet test Vaz.sln
 Bằng chứng: exit code, số warning/error, tên test, tổng pass/fail/skip.
 Build pass **không** phải runtime evidence.
 
-## Tầng 2: Web contract/token check
+## Tầng 2: Web contract/token check — ĐÃ XÓA 2026-12-03
 
 ```bash
-npm run check:web
+# npm run check:web   ← lệnh không còn tồn tại
 ```
 
 Kiểm tra:
@@ -96,9 +91,9 @@ Kiểm tra:
 
 Đây là `AUTOMATED`, không phải `RUNTIME`.
 
-## Tầng 3: Web runtime — Playwright
+## Tầng 3: Web runtime — Playwright — ĐÃ XÓA 2026-12-03
 
-**Vị trí**: `tests/web-e2e/` (config, `serve.mjs`, `vaz.spec.ts`).
+**Vị trí cũ**: `tests/web-e2e/` (đã xóa; xem lịch sử git nếu cần).
 
 ### 3 test ưu tiên
 
@@ -113,14 +108,8 @@ nội bộ hay biến JavaScript.
 
 ### Cài đặt và chạy
 
-```bash
-npm install
-npx playwright install chromium
-npm run check:web
-```
-
-`NOT_CONFIGURED` = chưa có runner → ghi **BLOCKED**. Không được thay bằng
-"đọc code thấy đúng" hoặc coi static/web check là runtime evidence.
+Cổng này đã bị xóa. Runtime evidence cho web prototype = **ảnh chụp màn hình do người
+test tay**, kèm mô tả thao tác. Không được thay bằng "đọc code thấy đúng".
 
 ## Tầng 4: WinUI app — build/test + runtime smoke + parity
 
