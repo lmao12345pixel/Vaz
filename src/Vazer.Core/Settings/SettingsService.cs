@@ -111,7 +111,7 @@ public sealed class SettingsService : ISettingsService
                 try
                 {
                     BackupCorruptFile();
-                    await WriteAtomicNoLock(normalized, ct).ConfigureAwait(false);
+                    await WriteAtomicNoLockAsync(normalized, ct).ConfigureAwait(false);
                 }
                 catch (Exception writeEx)
                 {
@@ -140,7 +140,7 @@ public sealed class SettingsService : ISettingsService
         await _lock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            await WriteAtomicNoLock(normalized, ct).ConfigureAwait(false);
+            await WriteAtomicNoLockAsync(normalized, ct).ConfigureAwait(false);
             Current = normalized;
             SettingsChanged?.Invoke(normalized);
             return normalized;
@@ -154,7 +154,7 @@ public sealed class SettingsService : ISettingsService
     /// <summary>
     /// Ghi file atomically (tmp + move). Caller phải giu _lock nếu concurrent.
     /// </summary>
-    private async Task WriteAtomicNoLock(GlobalSettings normalized, CancellationToken ct)
+    private async Task WriteAtomicNoLockAsync(GlobalSettings normalized, CancellationToken ct)
     {
         var directory = Path.GetDirectoryName(_filePath);
         if (!string.IsNullOrEmpty(directory))
