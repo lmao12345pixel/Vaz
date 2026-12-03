@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CmlLib.Core;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -27,13 +28,18 @@ public sealed class InstanceManagerTests : IDisposable
         _manager = new InstanceManager(
             NullLogger<InstanceManager>.Instance,
             options,
-            new FakeHttpClientFactory());
+            new FakeHttpClientFactory(),
+            CreateLauncher());
     }
 
     public void Dispose()
     {
         try { Directory.Delete(_tempRoot, true); } catch { }
     }
+
+    private static MinecraftLauncher CreateLauncher()
+        => new MinecraftLauncher(new MinecraftPath(Path.Combine(
+            Path.GetTempPath(), "upco-mc-inst-tests", "launcher-home")));
 
     private async Task SeedInstanceAsync(string id, string name = "Test", string mc = "1.21.1")
     {
@@ -135,6 +141,7 @@ public sealed class InstanceManagerTests : IDisposable
             Microsoft.Extensions.Logging.Abstractions.NullLogger<InstanceManager>.Instance,
             options,
             new FakeHttpClientFactory(),
+            CreateLauncher(),
             fake);
 
         var inst = await manager.CreateNeoForgeAsync("My NeoForge", "1.21.1");
@@ -159,6 +166,7 @@ public sealed class InstanceManagerTests : IDisposable
             Microsoft.Extensions.Logging.Abstractions.NullLogger<InstanceManager>.Instance,
             options,
             new FakeHttpClientFactory(),
+            CreateLauncher(),
             fake);
 
         var inst = await manager.CreateNeoForgeAsync("Pinned", "1.21.1", "21.1.72");
