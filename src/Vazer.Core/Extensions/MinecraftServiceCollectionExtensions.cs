@@ -1,4 +1,8 @@
+using System;
+using System.IO;
 using System.Net.Http;
+using CmlLib.Core;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Logging;
@@ -42,6 +46,9 @@ public static class MinecraftServiceCollectionExtensions
             services.Configure(configureOptions);
         }
 
+        // Memory cache for AdoptiumClient (24h TTL)
+        services.AddMemoryCache();
+
         // Options
         services.AddOptions<MinecraftOptions>()
             .Validate(o => !string.IsNullOrEmpty(o.RootPath), "RootPath is required")
@@ -61,14 +68,28 @@ public static class MinecraftServiceCollectionExtensions
         // Phase 2 - Modrinth / OptiFine / mod browser.
         // "optifine" phải AllowAutoRedirect = false: adloadx trả HTML chứa link
         // downloadx, không phải redirect. Bật redirect sẽ bypass bước parse.
+        // Phase 2 Fix: Add connection pooling for modrinth-api to reduce TCP handshakes
         services.AddHttpClient("modrinth-api", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(30);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+            PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2),
+            MaxConnectionsPerServer = 10,
+            EnableMultipleHttp2Connections = true
         });
 
         services.AddHttpClient("modrinth-download", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(300);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+            PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2),
+            MaxConnectionsPerServer = 5
         });
 
         services.AddHttpClient("optifine", client =>
@@ -119,6 +140,14 @@ public static class MinecraftServiceCollectionExtensions
         services.AddSingleton<IInstanceMigrationService, InstanceMigrationService>();
         services.AddSingleton<IVersionManagementService, VersionManagementService>();
         services.AddSingleton<IGameLauncher, CmlGameLauncher>();
+
+        // MinecraftLauncher singleton - shared instance for DI
+        services.AddSingleton<MinecraftLauncher>(sp =>
+        {
+            var options = sp.GetRequiredService<IOptions<MinecraftOptions>>().Value;
+            var minecraftPath = new MinecraftPath(Path.Combine(options.RootPath, "instances"));
+            return new MinecraftLauncher(minecraftPath);
+        });
 
         // Phase 2 services
         services.AddSingleton<IModrinthClient, ModrinthClient>();

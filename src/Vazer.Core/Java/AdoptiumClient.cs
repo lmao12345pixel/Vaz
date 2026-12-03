@@ -1,6 +1,8 @@
+using System;
 using System.Net.Http;
 using System.Text.Json.Nodes;
 using System.Threading;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Vazer.Core.Abstractions;
@@ -11,6 +13,7 @@ namespace Vazer.Core.Java;
 /// <summary>
 /// Production <see cref="IAdoptiumClient"/> over <see cref="IHttpClientFactory"/>.
 /// Logic moved verbatim from <see cref="JavaResolver"/> (behavior unchanged).
+/// Added in-memory cache (TTL 24h) for Adoptium API responses.
 /// </summary>
 public sealed class AdoptiumClient : IAdoptiumClient
 {
@@ -18,22 +21,37 @@ public sealed class AdoptiumClient : IAdoptiumClient
     private readonly ILogger<AdoptiumClient> _logger;
     private readonly MinecraftOptions _options;
     private readonly IFileDownloader _fileDownloader;
+    private readonly IMemoryCache _cache;
+
+    private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(24);
 
     public AdoptiumClient(
         IHttpClientFactory httpClientFactory,
         ILogger<AdoptiumClient> logger,
         IOptions<MinecraftOptions> options,
-        IFileDownloader? fileDownloader = null)
+        IFileDownloader? fileDownloader = null,
+        IMemoryCache? memoryCache = null)
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _options = options.Value;
         _fileDownloader = fileDownloader ?? new FileDownloader(httpClientFactory);
+        _cache = memoryCache ?? new MemoryCache(new MemoryCacheOptions());
     }
 
     /// <inheritdoc />
     public async Task<AdoptiumAssetInfo> GetLatestJdkAsync(int major, CancellationToken ct = default)
     {
+        var cacheKey = $"adoptium-jdk-{major}";
+
+        if (_cache.TryGetValue(cacheKey, out AdoptiumAssetInfo? cached))
+        {
+            _logger.LogDebug("Cache HIT for Adoptium JDK {Major}", major);
+            return cached!;
+        }
+
+        _logger.LogDebug("Cache MISS for Adoptium JDK {Major}, querying API", major);
+
         using var client = _httpClientFactory.CreateClient();
         client.Timeout = TimeSpan.FromSeconds(_options.HttpTimeoutSeconds);
 
@@ -72,12 +90,17 @@ public sealed class AdoptiumClient : IAdoptiumClient
                     throw new InvalidOperationException("Invalid Adoptium response format");
                 }
 
-                return new AdoptiumAssetInfo
+                var result = new AdoptiumAssetInfo
                 {
                     DownloadUrl = binary["link"]?.GetValue<string>() ?? throw new InvalidOperationException("Link missing"),
                     Sha256Checksum = binary["checksum"]?.GetValue<string>() ?? throw new InvalidOperationException("Checksum missing"),
                     SizeBytes = binary["size"]?.GetValue<long>() ?? 0
                 };
+
+                _cache.Set(cacheKey, result, CacheTtl);
+                _logger.LogDebug("Cached Adoptium JDK {Major} for 24h", major);
+
+                return result;
             }
             catch (HttpRequestException) when (attempt < _options.HttpMaxRetries)
             {

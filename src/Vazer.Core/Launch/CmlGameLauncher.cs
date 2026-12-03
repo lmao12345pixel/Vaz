@@ -84,14 +84,15 @@ public sealed class CmlGameLauncher : IGameLauncher
         IOptions<MinecraftOptions> options,
         IJavaResolver javaResolver,
         IJavaVersionMapper? javaVersionMapper = null,
-        IJavaCompatibilityNotifier? javaCompatibilityNotifier = null)
+        IJavaCompatibilityNotifier? javaCompatibilityNotifier = null,
+        MinecraftLauncher? launcher = null)
     {
         _logger = logger;
         _options = options.Value;
         _javaResolver = javaResolver;
         _javaVersionMapper = javaVersionMapper ?? JavaVersionMapper.Default;
         _javaCompatibilityNotifier = javaCompatibilityNotifier;
-        _launcher = new MinecraftLauncher(new MinecraftPath(Path.Combine(_options.RootPath, "instances")));
+        _launcher = launcher ?? new MinecraftLauncher(new MinecraftPath(Path.Combine(_options.RootPath, "instances")));
     }
 
     /// <inheritdoc />
@@ -300,7 +301,7 @@ public sealed class CmlGameLauncher : IGameLauncher
 
     /// <summary>
     /// Tra version theo tên; nếu root chưa có (instance cũ cài version json
-    /// ngay trong thư mục instance như "test fabric/versions/fabric-loader-*"),
+    /// ngay trong thư mục instance như "test fabric/versions/fabric-loader-*"), 
     /// copy folder version từ instance lên root rồi tra lại. Trả về true nếu
     /// version đã resolvable qua _launcher.GetVersionAsync(name) (không null,
     /// không ném lỗi "Cannot find").

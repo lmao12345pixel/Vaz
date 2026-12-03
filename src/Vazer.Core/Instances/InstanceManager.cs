@@ -1,8 +1,10 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
+using System.Threading.Tasks;
 using CmlLib.Core;
 using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ModLoaders.QuiltMC;
@@ -33,6 +35,7 @@ public sealed class InstanceManager : IInstanceManager
         ILogger<InstanceManager> logger,
         IOptions<MinecraftOptions> options,
         IHttpClientFactory httpClientFactory,
+        MinecraftLauncher launcher,
         Loaders.INeoForgeInstaller? neoForgeInstaller = null,
         Loaders.ForgeInstaller? forgeInstaller = null)
     {
@@ -42,7 +45,7 @@ public sealed class InstanceManager : IInstanceManager
         _httpClientFactory = httpClientFactory;
         _neoForgeInstaller = neoForgeInstaller;
         _forgeInstaller = forgeInstaller;
-        _launcher = new MinecraftLauncher(new MinecraftPath(Path.Combine(_options.RootPath, "instances")));
+        _launcher = launcher;
     }
 
     /// <inheritdoc />
@@ -54,9 +57,26 @@ public sealed class InstanceManager : IInstanceManager
             return Array.Empty<MinecraftInstance>();
         }
 
-        var results = new List<MinecraftInstance>();
-        foreach (var dir in Directory.GetDirectories(instancesDir))
+        var dirs = Directory.GetDirectories(instancesDir);
+        
+        // For small numbers, sequential is faster (avoids thread pool overhead)
+        if (dirs.Length <= 20)
         {
+            return await ListSequentialAsync(dirs, ct);
+        }
+
+        // Parallel for larger collections - reduces latency when many instances
+        return await ListParallelAsync(dirs, ct);
+    }
+
+    private async Task<IReadOnlyList<MinecraftInstance>> ListSequentialAsync(string[] dirs, CancellationToken ct)
+    {
+        var results = new List<MinecraftInstance>(dirs.Length);
+        
+        foreach (var dir in dirs)
+        {
+            ct.ThrowIfCancellationRequested();
+            
             var metaPath = Path.Combine(dir, "instance.json");
             if (File.Exists(metaPath))
             {
@@ -75,6 +95,39 @@ public sealed class InstanceManager : IInstanceManager
                 }
             }
         }
+
+        return results.OrderByDescending(i => i.LastPlayedAt ?? i.CreatedAt).ToList().AsReadOnly();
+    }
+
+    private async Task<IReadOnlyList<MinecraftInstance>> ListParallelAsync(string[] dirs, CancellationToken ct)
+    {
+        var results = new ConcurrentBag<MinecraftInstance>();
+        var options = new ParallelOptions
+        {
+            CancellationToken = ct,
+            MaxDegreeOfParallelism = Environment.ProcessorCount
+        };
+
+        await Parallel.ForEachAsync(dirs, options, async (dir, token) =>
+        {
+            var metaPath = Path.Combine(dir, "instance.json");
+            if (File.Exists(metaPath))
+            {
+                try
+                {
+                    var json = await File.ReadAllTextAsync(metaPath, token);
+                    var instance = JsonSerializer.Deserialize(json, VazJsonContext.CamelCase.MinecraftInstance);
+                    if (instance != null)
+                    {
+                        results.Add(instance);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to parse instance meta: {Path}", metaPath);
+                }
+            }
+        });
 
         return results.OrderByDescending(i => i.LastPlayedAt ?? i.CreatedAt).ToList().AsReadOnly();
     }
@@ -382,4 +435,3 @@ public sealed class InstanceManager : IInstanceManager
         return loaderVersion;
     }
 }
-

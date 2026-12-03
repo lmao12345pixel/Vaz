@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Threading;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Vazer.Core.Abstractions;
@@ -28,7 +29,8 @@ public sealed class JavaResolver : IJavaResolver
             new AdoptiumClient(
                 httpClientFactory,
                 Microsoft.Extensions.Logging.Abstractions.NullLogger<AdoptiumClient>.Instance,
-                options),
+                options,
+                memoryCache: new MemoryCache(new MemoryCacheOptions())),
             logger,
             options)
     {
