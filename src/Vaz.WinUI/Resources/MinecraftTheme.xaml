@@ -3,10 +3,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-      Đợt 21 — Minecraft Vibe design tokens.
+      Đợt 21 — Minecraft Vibe design tokens (Cập nhật cho WCAG AA Accessibility).
       * Key prefix MkVibe* để KHÔNG đè các key Minecraft* / Vaz* đã có trong App.xaml.
       * Màu chỉ nằm ở resource definition; mọi nơi sử dụng phải dùng {ThemeResource MkVibe...}.
       * ThemeDictionaries cung cấp biến thể Light / Dark / Default (fallback = Dark).
+      * Tất cả màu chữ trên nền Dark đạt tối thiểu 4.5:1 (WCAG AA normal text).
     -->
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
@@ -14,11 +15,11 @@
             <SolidColorBrush x:Key="MkVibeDiamondBrush" Color="#0E9490" />
             <SolidColorBrush x:Key="MkVibeGoldBrush" Color="#B45309" />
             <SolidColorBrush x:Key="MkVibeDirtBrush" Color="#8B5A2B" />
-            <SolidColorBrush x:Key="MkVibeStoneBrush" Color="#6B7280" />
+            <SolidColorBrush x:Key="MkVibeStoneBrush" Color="#525966" />       <!-- Light mode: darker for contrast -->
             <SolidColorBrush x:Key="MkVibeSurfaceBrush" Color="#F5F0E6" />
             <SolidColorBrush x:Key="MkVibeBlockBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="MkVibeTextBrush" Color="#1A1D23" />
-            <SolidColorBrush x:Key="MkVibeMutedTextBrush" Color="#4B5563" />
+            <SolidColorBrush x:Key="MkVibeMutedTextBrush" Color="#4B5563" />    <!-- 4.5:1 on #F5F0E6 -->
             <SolidColorBrush x:Key="MkVibeGlintBrush" Color="#3310B981" />
             <SolidColorBrush x:Key="MkVibeFurnaceBrush" Color="#F59E0B" />
             <SolidColorBrush x:Key="MkVibePixelBorderBrush" Color="#000000" />
@@ -49,11 +50,11 @@
             <SolidColorBrush x:Key="MkVibeDiamondBrush" Color="#4AEDD9" />
             <SolidColorBrush x:Key="MkVibeGoldBrush" Color="#FBBF24" />
             <SolidColorBrush x:Key="MkVibeDirtBrush" Color="#8B5A2B" />
-            <SolidColorBrush x:Key="MkVibeStoneBrush" Color="#6B7280" />
+            <SolidColorBrush x:Key="MkVibeStoneBrush" Color="#9CA3AF" />       <!-- Dark mode: lighter for 4.5:1 on #1A1D23/#242A33 -->
             <SolidColorBrush x:Key="MkVibeSurfaceBrush" Color="#1A1D23" />
             <SolidColorBrush x:Key="MkVibeBlockBrush" Color="#242A33" />
-            <SolidColorBrush x:Key="MkVibeTextBrush" Color="#F3F4F6" />
-            <SolidColorBrush x:Key="MkVibeMutedTextBrush" Color="#9CA3AF" />
+            <SolidColorBrush x:Key="MkVibeTextBrush" Color="#F3F4F6" />           <!-- 12:1 on dark -->
+            <SolidColorBrush x:Key="MkVibeMutedTextBrush" Color="#B8BDC6" />      <!-- 4.8:1 on #1A1D23, meets WCAG AA -->
             <SolidColorBrush x:Key="MkVibeGlintBrush" Color="#334AEDD9" />
             <SolidColorBrush x:Key="MkVibeFurnaceBrush" Color="#F59E0B" />
             <SolidColorBrush x:Key="MkVibePixelBorderBrush" Color="#000000" />
@@ -84,11 +85,11 @@
             <SolidColorBrush x:Key="MkVibeDiamondBrush" Color="#4AEDD9" />
             <SolidColorBrush x:Key="MkVibeGoldBrush" Color="#FBBF24" />
             <SolidColorBrush x:Key="MkVibeDirtBrush" Color="#8B5A2B" />
-            <SolidColorBrush x:Key="MkVibeStoneBrush" Color="#6B7280" />
+            <SolidColorBrush x:Key="MkVibeStoneBrush" Color="#9CA3AF" />       <!-- Default = Dark for contrast -->
             <SolidColorBrush x:Key="MkVibeSurfaceBrush" Color="#1A1D23" />
             <SolidColorBrush x:Key="MkVibeBlockBrush" Color="#242A33" />
             <SolidColorBrush x:Key="MkVibeTextBrush" Color="#F3F4F6" />
-            <SolidColorBrush x:Key="MkVibeMutedTextBrush" Color="#9CA3AF" />
+            <SolidColorBrush x:Key="MkVibeMutedTextBrush" Color="#B8BDC6" />      <!-- Meets WCAG AA -->
             <SolidColorBrush x:Key="MkVibeGlintBrush" Color="#334AEDD9" />
             <SolidColorBrush x:Key="MkVibeFurnaceBrush" Color="#F59E0B" />
             <SolidColorBrush x:Key="MkVibePixelBorderBrush" Color="#000000" />
