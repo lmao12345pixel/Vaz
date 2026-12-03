@@ -112,6 +112,12 @@ ModBrowser search → ModrinthClient → chọn version/file → giải quyết 
    phải nói. Mở rộng phạm vi = lỗi.
 6. Số liệu (số test, số warning) **đo lại trước khi ghi vào tài liệu** — số cũ hay sai.
    `MIN_TESTS=460` trong CI là **sàn chống xóa test**, không phải số chính xác.
+7. **Master giao việc bằng câu rất ngắn, viết tắt, thiếu chủ ngữ** ("tiwp", "lam p02 roi p01",
+   "1" để chọn phương án). Đọc mơ hồ thì **hỏi lại đúng một lần** với các phương án rõ ràng —
+   đừng đoán rồi làm sai hướng. Đề nghị kèm lý do, chọn sẵn phương án khuyên dùng.
+8. **Nhật ký học việc nằm ở `.workbuddy-ai/memory/`** (workspace): mỗi ngày một file,
+   ghi nguyên nhân gốc các lỗi đã sửa và bài học rút ra. Khi gặp lỗi lạ, tìm xem đã có ai
+   gặp chưa trước khi mò từ đầu. Đó là tài sản chung, đừng ghi nội dung nhất thời vào đó.
 
 ---
 
