@@ -20,7 +20,7 @@
 
 ## Việc còn mở
 
-1. **TreatWarningsAsErrors cho Core** — ghi chú trong `Directory.Build.props`: "bật riêng cho Core ở phase sau (19.2)". Chưa bật. **`Vaz.WinUI` đã bật** (2026-12-02, cùng analyzer `Microsoft.VisualStudio.Threading`).
+1. ~~**TreatWarningsAsErrors cho Core**~~ — **ĐÃ BẬT 2026-12-03** (`f224a9f`) cùng analyzer `Microsoft.VisualStudio.Threading`; `Vaz.WinUI` bật từ 2026-12-02.
 2. **IL2026 → source-gen migration** — `MinecraftVersionService` dùng reflection JSON, suppressed IL2026. Kế hoạch chuyển sang source-gen ở 19.2.
 3. **Auto-cleanup `.bak` files** — `instance.json.bak` / `mods.json.bak` giữ lại sau Change Version, chưa có cơ chế dọn.
 4. **Legacy Forge ≤1.12.2** — Bị chặn chủ động. Cần legacy Maven source riêng nếu muốn hỗ trợ.
