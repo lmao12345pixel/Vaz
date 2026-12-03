@@ -117,7 +117,7 @@ Toàn bộ 80 warning là `VSTHRD100/101/105` — `async void`, `async lambda`. 
 | P0 #4 — khôi phục 195 file evidence | **XONG** | (không cần commit) | `git restore docs/evidence` → **0 file xóa còn lại**, 110 thư mục evidence trở về, `dot19/quality-gate-p1-report.md` và ảnh README dùng đều tồn tại |
 | **Thêm tool test UI** — bộ test giao diện tự động bằng FlaUI, chạy trên app WinUI thật | **XONG** | `543b3ec` + `6a7491c` | **4 test, 3 lần chạy liên tiếp 4/4 đạt**: walkthrough 6 màn hình + chuông/DND + wizard 3 bước (hủy ở bước cuối) + đổi theme; test nằm ngoài `Vaz.sln` |
 | **Lỗi Settings** — banner đỏ "Không tải được cài đặt." mỗi lần mở app | **XONG** | `0ea984b` | Gốc rễ: `COMException 0x8001010E` (sai thread) khi áp theme; banner biến mất trên app thật; build 0 warning, test 518/518, UI smoke 1/1 |
-| P0 #6 — xóa cổng Playwright | **XONG** | `(commit sau)` | 19 spec + config + 2 script + lock file đã xóa; `check.ps1 -Scope all` PASSED (build 0 warning, 518/518, agent 12/12, web skipped) |
+| P0 #6 — xóa cổng Playwright | **XONG** | `e225cad` | 19 spec + config + 2 script + lock file đã xóa; `check.ps1 -Scope all` PASSED (build 0 warning, 518/518, agent 12/12, web skipped) |
 | P0 #5 — sửa số liệu README/STATE/CHANGELOG/PROJECT_MAP | **XONG** | `e2d99fc` | 493/463 → **518**; STATE ghi Playwright là "chưa rõ" → **HỎNG, không phải cổng**; thêm mục `[Unreleased]` vào CHANGELOG; `check.ps1 -Scope static` PASSED |
 | P0 #7 — cho CI chạy mọi nhánh | **XONG** | `456f45d` | `branches: [main, master]` → `branches-ignore: [demo/**, gh-readonly-queue/**]`; 5 commit gần nhất trên `feat/browse-popular-mods` từ nay được gác |
 
