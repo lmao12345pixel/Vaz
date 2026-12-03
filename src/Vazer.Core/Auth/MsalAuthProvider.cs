@@ -84,7 +84,9 @@ public sealed class MsalAuthProvider : IAuthProvider
             Path.GetDirectoryName(cachePath)!)
             .Build();
 
+#pragma warning disable VSTHRD002 // MSAL synchronous constructor wrapper requires blocking cache helper creation
         var cacheHelper = MsalCacheHelper.CreateAsync(storageProperties).GetAwaiter().GetResult();
+#pragma warning restore VSTHRD002
 
         var pca = PublicClientApplicationBuilder.Create(options.MsalClientId)
             .WithAuthority(AzureCloudInstance.AzurePublic, "consumers")
