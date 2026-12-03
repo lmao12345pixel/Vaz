@@ -166,6 +166,11 @@ dotnet test tests/Vaz.UiTests/Vaz.UiTests.csproj   # UI smoke 4/4 (cần desktop
 
 Đổi UI nhìn thấy được → chạy kèm UI smoke. Đổi luồng game/loader → Master test tay game thật.
 
+Bắt đầu một đợt mới: chép [`CHECKLIST-TEMPLATE.md`](CHECKLIST-TEMPLATE.md) thành
+`docs/evidence/<đợt>/checklist.md` rồi điền — phiếu này giữ đúng số mục, phạm vi, tiêu chí xong
+và bước test tay. Quy trình đầy đủ nằm trong skill `.workbuddy-ai/skills/vaz-workflow/`
+(tự nạp khi làm việc trong workspace này).
+
 ---
 
 ## 8. Muốn sâu hơn? Đọc theo nhánh công việc
