@@ -40,6 +40,8 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | `4d2816b` | 24.1 — thay font pixel bằng Segoe UI Variable, đổi tên token, xoá file font cũ |
 | `b14a621` | 24.1b — gói bằng chứng: bản vẽ, ảnh màn hình, dòng token + grep |
 | `0bf3655` | 24.1c — đánh dấu mục 12 checklist chờ Master kết luận |
+| `fb9b1a4` | 24.1b vòng 2 — sửa 7 điểm Master nêu: 3 tầng bằng chứng dấu, ảnh wizard có lưới, so ảnh cũ cho lỗi cắt nút, token có fallback, grep thật, hoàn lại dot21 |
+| `d3428d5` | 24.1b vòng 3 — sửa 2 chi tiết trong font-evidence (đường dẫn đầy đủ, 3 dòng dot21) |
 
 ## Quyết định còn áp dụng khi làm tiếp
 
