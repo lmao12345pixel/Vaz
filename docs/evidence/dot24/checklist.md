@@ -33,6 +33,7 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 |---|---|---|
 | 24.1 — Font toàn app | Master đã duyệt 24.1b | `docs/evidence/dot24/font-evidence.md` |
 | 24.2 — Thang chữ + hệ card | **Nền đã duyệt — chỉ là nền, chưa phải UI cuối.** Hover card: Master test tay | `docs/evidence/dot24/type-card-evidence.md` |
+| 24.3 — Icon loader | Đã thi, chờ Master test tay (Forge ở bước 3) | `docs/evidence/dot24/loader-icons-evidence.md` |
 
 ### Commit của đợt 24.1
 
@@ -141,7 +142,7 @@ version (giữ nguyên).
 ## Thứ tự thi công
 
 1. Nền: font (bỏ pixel font) + thang chữ + hệ card. — **xong 24.1 / 24.2**
-2. Icon loader chính thức. — **24.3**
+2. Icon loader chính thức. — **xong 24.3**
 3. Sửa chuỗi "1.21.x" cứng ở `InstanceDetailPage.xaml:1217`. — **để 24.6**
 4. Light theme.
 5. Màn tạo instance (1 màn, 2 cột) + chế độ Đổi phiên bản.

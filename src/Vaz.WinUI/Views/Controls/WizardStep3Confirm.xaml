@@ -47,12 +47,22 @@
                         CornerRadius="{ThemeResource MkVibeBlockCorner}"
                         HorizontalAlignment="Center"
                         Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                    <Image x:Name="LoaderLogo"
-                           Width="64"
-                           Height="64"
-                           Stretch="Uniform"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+                    <Grid>
+                        <Image x:Name="LoaderLogo"
+                               Width="64"
+                               Height="64"
+                               Stretch="Uniform"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                        <TextBlock x:Name="LoaderLogoText"
+                                   Text="FORGE"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   CharacterSpacing="80"
+                                   Visibility="Collapsed"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Grid>
                 </Border>
 
                 <TextBlock x:Name="VersionLine"

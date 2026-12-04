@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Vaz.WinUI.Helpers;
 using Vaz.WinUI.Models;
 using Vaz.WinUI.Services;
@@ -28,6 +29,11 @@ public sealed partial class WizardStep2Loader : UserControl
         InitializeComponent();
         Loaded += OnLoaded;
         NameBox.TextChanged += (_, _) => ValidateCreate();
+
+        // SvgImageSource không khai báo được trực tiếp trong XAML của WinAppSDK 1.5
+        // (XamlCompiler abort không in lỗi) — nạp bằng code sau InitializeComponent.
+        NeoForgeLogoImage.Source = new SvgImageSource(
+            new Uri("ms-appx:///Assets/loaders/neoforge-logo.svg"));
         LoaderVersionBox.SelectionChanged += LoaderVersionBox_SelectionChanged;
         SizeChanged += OnSizeChanged;
     }

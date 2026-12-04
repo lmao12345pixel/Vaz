@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Shapes;
 using Vaz.WinUI.Helpers;
 using Vaz.WinUI.Models;
@@ -235,7 +236,16 @@ public sealed partial class WizardStep3Confirm : UserControl
     private void UpdatePreview()
     {
         var loader = State.SelectedLoader ?? "Fabric";
-        LoaderLogo.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(GetLoaderIconUri(loader)));
+
+        // Ô logo là ô vuông 64px — không đủ rộng cho wordmark Forge (589×94).
+        // Theo Master: chỗ nhỏ dùng chữ; wordmark chỉ dùng ở layout rộng (24.4).
+        var isForge = string.Equals(loader, "Forge", StringComparison.OrdinalIgnoreCase);
+        LoaderLogo.Visibility = isForge ? Visibility.Collapsed : Visibility.Visible;
+        LoaderLogoText.Visibility = isForge ? Visibility.Visible : Visibility.Collapsed;
+        if (!isForge)
+        {
+            LoaderLogo.Source = CreateLoaderImageSource(loader);
+        }
 
         var mcVersion = State.SelectedVersion ?? "?";
         VersionLine.Text = $"Minecraft {mcVersion}";
@@ -250,13 +260,12 @@ public sealed partial class WizardStep3Confirm : UserControl
         BreadcrumbText.Text = $"Bước 3/3 · {LoaderLine.Text}";
     }
 
-    private static string GetLoaderIconUri(string loader) => loader.ToLowerInvariant() switch
+    private static ImageSource CreateLoaderImageSource(string loader) => loader.ToLowerInvariant() switch
     {
-        "vanilla" => "ms-appx:///Assets/loaders/vanilla-logo.png",
-        "quilt" => "ms-appx:///Assets/loaders/quilt-logo.png",
-        "neoforge" => "ms-appx:///Assets/loaders/neoforge-logo.png",
-        "forge" => "ms-appx:///Assets/loaders/forge-logo.png",
-        _ => "ms-appx:///Assets/loaders/fabric-logo.png"
+        "vanilla" => new BitmapImage(new Uri("ms-appx:///Assets/loaders/vanilla-logo.png")),
+        "quilt" => new BitmapImage(new Uri("ms-appx:///Assets/loaders/quilt-logo.png")),
+        "neoforge" => new SvgImageSource(new Uri("ms-appx:///Assets/loaders/neoforge-logo.svg")),
+        _ => new BitmapImage(new Uri("ms-appx:///Assets/loaders/fabric-logo.png"))
     };
 
     // === Footer / validation ===

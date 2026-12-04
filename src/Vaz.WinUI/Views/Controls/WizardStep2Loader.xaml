@@ -43,7 +43,11 @@
                                             <GradientStop Color="{ThemeResource MkVibeLoaderVanillaBottomColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
-                                    <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                    <Grid>
+                                        <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                        <Image Source="ms-appx:///Assets/loaders/vanilla-logo.png"
+                                               Width="48" Height="48" Stretch="Uniform" />
+                                    </Grid>
                                 </Border>
                                 <TextBlock Text="Vanilla" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 <TextBlock Text="Không mod" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -71,7 +75,11 @@
                                             <GradientStop Color="{ThemeResource MkVibeLoaderFabricBottomColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
-                                    <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                    <Grid>
+                                        <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                        <Image Source="ms-appx:///Assets/loaders/fabric-logo.png"
+                                               Width="44" Height="48" Stretch="Uniform" />
+                                    </Grid>
                                 </Border>
                                 <TextBlock Text="Fabric" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 <TextBlock Text="Nhanh, nhẹ" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -99,7 +107,11 @@
                                             <GradientStop Color="{ThemeResource MkVibeLoaderQuiltBottomColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
-                                    <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                    <Grid>
+                                        <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                        <Image Source="ms-appx:///Assets/loaders/quilt-logo.png"
+                                               Width="48" Height="48" Stretch="Uniform" />
+                                    </Grid>
                                 </Border>
                                 <TextBlock Text="Quilt" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 <TextBlock Text="Tương thích" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -127,7 +139,11 @@
                                             <GradientStop Color="{ThemeResource MkVibeLoaderNeoForgeBottomColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
-                                    <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                    <Grid>
+                                        <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                        <Image x:Name="NeoForgeLogoImage"
+                                               Width="48" Height="48" Stretch="Uniform" />
+                                    </Grid>
                                 </Border>
                                 <TextBlock Text="NeoForge" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 <TextBlock Text="Hiện đại" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -155,7 +171,16 @@
                                             <GradientStop Color="{ThemeResource MkVibeLoaderForgeBottomColor}" Offset="1.0" />
                                         </LinearGradientBrush>
                                     </Border.Background>
-                                    <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                    <Grid>
+                                        <Border BorderBrush="{ThemeResource MkVibeSlotHighlightBrush}" BorderThickness="1" CornerRadius="0" />
+                                        <TextBlock Text="FORGE"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   CharacterSpacing="100"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
                                 </Border>
                                 <TextBlock Text="Forge" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 <TextBlock Text="Truyền thống" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
