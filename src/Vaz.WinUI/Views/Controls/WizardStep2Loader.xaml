@@ -177,7 +177,7 @@
                                                    FontSize="12"
                                                    FontWeight="SemiBold"
                                                    CharacterSpacing="100"
-                                                   Foreground="White"
+                                                   Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                                    HorizontalAlignment="Center"
                                                    VerticalAlignment="Center" />
                                     </Grid>
