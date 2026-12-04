@@ -51,6 +51,13 @@ public sealed partial class WizardStep1Version : UserControl
         SearchBox.TextChanged += SearchBox_TextChanged;
         SearchBox.GotFocus += (_, _) => AnimateSearchGlow(true);
         SearchBox.LostFocus += (_, _) => AnimateSearchGlow(false);
+
+        // PROBE FONT (đợt 24.1b): dải TextBlock 14/20/32 chỉ hiện khi probe chạy
+        // (VAZ_FONT_PROBE=1). Đợt 24.1b xong thì xoá cả XAML lẫn đoạn này.
+        if (Environment.GetEnvironmentVariable("VAZ_FONT_PROBE") == "1")
+        {
+            FontProbeStrip.Visibility = Visibility.Visible;
+        }
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => OnLoadedAsync(sender, e));

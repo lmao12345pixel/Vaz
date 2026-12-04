@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Drawing;
 using System.Drawing.Imaging;
 using System.Text;
 using FlaUI.Core;
@@ -155,6 +156,51 @@ public class UiSmokeFixture : IDisposable
             BringToFront();
             using var image = FlaUI.Core.Capturing.Capture.Element(Window);
             image.Bitmap.Save(path, ImageFormat.Png);
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(Path.Combine(EvidenceDir, $"{_shotIndex:00}-{slug}-capture-error.txt"), ex.ToString());
+        }
+
+        _shots.Add((file, title));
+        return path;
+    }
+
+    /// <summary>
+    /// Chụp vùng của một phần tử rồi phóng to (mặc định 3x) để soi chi tiết.
+    /// Dùng khi cần xem rõ nét dấu/đường viền mà ảnh toàn cảnh không đủ.
+    /// </summary>
+    public string ShotZoom(AutomationElement target, string title, string slug, float scale = 3f)
+    {
+        _shotIndex++;
+        var file = $"{_shotIndex:00}-{slug}.png";
+        var path = Path.Combine(EvidenceDir, file);
+
+        try
+        {
+            BringToFront();
+            UiSmokeFixture.Settle(250);
+
+            // Capture.Element trả bitmap đúng bằng vùng element, nên không cần cắt.
+            // Chỉ phóng to toàn bộ bitmap lên — soi nét dấu, không quan tâm mép.
+            using var region = FlaUI.Core.Capturing.Capture.Element(target);
+            using var src = region.Bitmap;
+
+            var w = src.Width;
+            var h = src.Height;
+
+            using var big = new Bitmap(
+                Math.Max(1, (int)(w * scale)),
+                Math.Max(1, (int)(h * scale)));
+
+            using (var g = Graphics.FromImage(big))
+            {
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                g.DrawImage(src, new Rectangle(0, 0, big.Width, big.Height));
+            }
+
+            big.Save(path, ImageFormat.Png);
         }
         catch (Exception ex)
         {

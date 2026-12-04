@@ -31,7 +31,22 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 
 | Mục | Trạng thái | Bằng chứng |
 |---|---|---|
-| 24.1 — Font toàn app | Xong, Master đã duyệt | commit `4d2816b` + `b14a621`; `docs/evidence/dot24/font-evidence.md` |
+| 24.1 — Font toàn app | Đã thi, chờ Master duyệt 24.1b | `docs/evidence/dot24/font-evidence.md` |
+
+### Commit của đợt 24.1
+
+| Commit | Nội dung |
+|---|---|
+| `4d2816b` | 24.1 — thay font pixel bằng Segoe UI Variable, đổi tên token, xoá file font cũ |
+| `b14a621` | 24.1b — gói bằng chứng: bản vẽ, ảnh màn hình, dòng token + grep |
+| `0bf3655` | 24.1c — đánh dấu mục 12 checklist chờ Master kết luận |
+
+## Quyết định còn áp dụng khi làm tiếp
+
+- **Công tắc "Chỉ bản Release" mặc định BẬT ở CẢ HAI màn** (Tạo instance và Đổi phiên bản) — không có ngoại lệ.
+- Font: token `MkVibeUiFont` = `Segoe UI Variable Text, Segoe UI`.
+- Dải `TextBlock` 14/20/32 trong `WizardStep1Version.xaml` chỉ hiện khi `VAZ_FONT_PROBE=1` — xoá sau khi Master duyệt mục 12.
+- Hàng nút màn chi tiết bị cắt ("Insta…") là lỗi có sẵn từ trước đổi font, không phải do font — sửa khi làm lại trang chi tiết.
 
 ## Thứ tự thi công
 

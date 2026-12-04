@@ -121,7 +121,7 @@
       "Ắ Ề Ợ ữ" bị vỡ. Dùng Segoe UI Variable; máy không có (Windows 10) thì
       DirectWrite tự lùi về Segoe UI mặc định của hệ thống.
     -->
-    <FontFamily x:Key="MkVibeUiFont">Segoe UI Variable Text</FontFamily>
+    <FontFamily x:Key="MkVibeUiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
 
     <!-- Block geometry tokens -->
     <x:Double x:Key="MkVibeBlockBorder">3</x:Double>
