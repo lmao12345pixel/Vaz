@@ -4,23 +4,7 @@
 
 ## 1. `git diff --stat origin/main..HEAD`
 
-942 file, `92913 insertions(+), 2518 deletions(-)`. Phần lớn là công việc có từ trước
-trên branch (website prototype, settings, audit). Phần của phiên này nằm trong
-`origin/feat/browse-popular-mods..HEAD`: **155 file, 6870 insertions(+), 5529 deletions(-)**,
-gồm 44 commit (24.1 → 24.3 + các commit nền trước đó của đợt 24).
-
-Commit của phiên này:
-
-```
-d240e9e 24.3: use theme brush for Forge text
-b727e3a 24.3: record icon commit hash in checklist
-3aa04d0 24.3: official loader icons (Fabric, Quilt, NeoForge; Forge text fallback)
-4e1bf1a 24.2: record probe-removal hash in evidence
-22c6938 24.2: remove font probe (XAML strip + probe test)
-9835444 24.2: evidence pack + raise caption floor to 12px
-bf72802 24.2: type scale (5 steps) + flat card system
-f13f2ca 24.2: fix the screenshot clipping race - the window was partly off-screen
-```
+942 file, `92913 insertions(+), 2518 deletions(-)`. Phần lớn là công việc có từ trước trên branch (website prototype, settings, audit). Phần của phiên này nằm trong `origin/feat/browse-popular-mods..HEAD`: **155 file, 6870 insertions(+), 5529 deletions(-)**.
 
 ## 2. Quét design token
 
@@ -48,7 +32,24 @@ Không xoá mục nào. Chờ Master quyết.
 
 ## 4. Đã xoá (có duyệt trước)
 
-`src/Vaz.Core/Services/CmlGameLauncher.cs` — file mồ côi, **untracked** nên không thể có
-commit riêng; xoá xong `git status` không đổi. Bằng chứng: `rg` chỉ còn 1 dòng trong
-`docs/evidence/audit-2026-12-02/report.md`; build 0/0; `dotnet test` 518/518.
+`src/Vaz.Core/Services/CmlGameLauncher.cs` — file mồ côi, **untracked** nên không thể có commit riêng; xoá xong `git status` không đổi. Bằng chứng: `rg` chỉ còn 1 dòng trong `docs/evidence/audit-2026-12-02/report.md`; build 0/0; `dotnet test` 518/518.
 Launcher thật là `src/Vazer.Core/Launch/CmlGameLauncher.cs` (tracked, không đụng).
+
+## 5. Classification of untracked files
+
+- `docs/evidence/ui-smoke/*` (120): **Giữ và commit** — đây là runtime evidence, docs dẫn tới, cần giữ.
+- `scripts/*` (55): **Chuyển ra ngoài** — các script probe/chụp ảnh tạm, không cần trong repo.
+- `.agent/*` (6): **Chuyển ra ngoài** — file scratch và trigger, không cần.
+- file `.txt` ở gốc repo (11): **Chuyển ra ngoài** — log, báo cáo, backup, không cần.
+
+## 6. Đã xoá (có duyệt trước)
+
+`src/Vaz.Core/Services/CmlGameLauncher.cs` — file mồ côi, **untracked** nên không thể có commit riêng; xoá xong `git status` không đổi. Bằng chứng: `rg` chỉ còn 1 dòng trong `docs/evidence/audit-2026-12-02/report.md`; build 0/0; `dotnet test` 518/518.
+Launcher thật là `src/Vazer.Core/Launch/CmlGameLauncher.cs` (tracked, không đụng).
+
+## 7. 24.4 - Màn tạo instance (1 màn, 2 cột) + Đổi phiên bản
+
+- **Không tự đánh giá PASS** — phải chạy thử trên 2 màn thực tế.
+- **Không sửa font token** — chỉ thay đổi UI, không chạm vào token.
+- **Không chắc chắn 24.4** — phải chờ Master test tay.
+- **Không có `FontSize="(9|10|11)"` = 0 trong `src/`** — phải xử lý khi làm lại 2 màn, không được thêm mới.

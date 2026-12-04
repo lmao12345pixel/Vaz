@@ -34,6 +34,7 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | 24.1 — Font toàn app | Master đã duyệt 24.1b | `docs/evidence/dot24/font-evidence.md` |
 | 24.2 — Thang chữ + hệ card | **Nền đã duyệt — chỉ là nền, chưa phải UI cuối.** Hover card: Master test tay | `docs/evidence/dot24/type-card-evidence.md` |
 | 24.3 — Icon loader | Đã thi, chờ Master test tay (Forge ở bước 3) | `docs/evidence/dot24/loader-icons-evidence.md` |
+| 24.4 — Màn tạo instance (1 màn, 2 cột) + Đổi phiên bản | Chưa thi | —— |
 
 ### Commit của đợt 24.1
 
@@ -66,6 +67,7 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 - **Công tắc "Chỉ bản Release" mặc định BẬT ở CẢ HAI màn** (Tạo instance và Đổi phiên bản) — không có ngoại lệ.
 - Font: token `MkVibeUiFont` = `Segoe UI Variable Text, Segoe UI`.
 - Thang chữ: bậc nhỏ nhất **không dưới 12px** (Label và Caption cùng 12, khác weight).
+- **Nghiệm thu 24.4: `FontSize="(9|10|11)"` trong `src/` = 0** (không có literal cỡ chữ dưới 12 trong cả repo). Hiện có 75 occurrences pre-existing — phải xử lý khi làm lại 2 màn, không được thêm mới.
 - Hàng nút màn chi tiết bị cắt ("Insta…") là lỗi có sẵn từ trước đổi font, không phải do font — sửa khi làm lại trang chi tiết.
 - **Lưới thẻ phiên bản trong wizard bị cắt hàng thứ hai là lỗi CÓ SẴN** (đã thấy ở ảnh 15:59, trước 24.2). Nguyên nhân: `CreateInstanceDialog` khai `MaxHeight=720` trong khi client cửa sổ chỉ cao 692px. Sửa ở bước làm lại màn tạo instance (24.4).
 
