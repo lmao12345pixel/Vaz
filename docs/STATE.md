@@ -1,6 +1,6 @@
 # STATE.md — Vaz (Vazer Launcher)
 
-> Cập nhật: 2026-12-02. Số liệu đo trực tiếp trên máy: `dotnet build Vaz.sln` + `dotnet test Vaz.sln` + `dotnet test tests/Vaz.UiTests`.
+> Cập nhật: 2026-12-04. Số liệu đo trực tiếp trên máy: `dotnet build Vaz.sln` + `dotnet test Vaz.sln` + `dotnet test tests/Vaz.UiTests`.
 
 ## Đợt gần nhất
 
@@ -14,7 +14,7 @@
 | CI floor (MIN_TESTS) | 460 (sàn, không phải số chính xác) | `.github/workflows/ci.yml` |
 | Build warnings | **0** (Debug, `--no-incremental`) | `dotnet build Vaz.sln` |
 | Static check | PASSED (build + test + agent config) | `scripts/check.ps1 -Scope static` |
-| UI smoke (FlaUI) | **1/1 pass**, 6 ảnh | `dotnet test tests/Vaz.UiTests/Vaz.UiTests.csproj` |
+| UI smoke (FlaUI) | **6/6 pass**, 0 skip (đo 2026-12-04) | `dotnet test tests/Vaz.UiTests/Vaz.UiTests.csproj` |
 | Playwright E2E | **ĐÃ XÓA 2026-12-03** (P0 #6) | Cổng đỏ, chỉ test trang HTML mẫu — không bảo vệ app. UI thật do `tests/Vaz.UiTests` lo |
 
 

@@ -1,0 +1,33 @@
+=== RUN 20261204-191750 (walkthrough) ===
+19:17:54.437 requested=1100x700 move=False frame=1100x700 client=1084x692 clientOrigin=164,186 MISMATCH
+19:17:59.084 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:17:59.085 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:00.589 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:00.590 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:01.772 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:01.773 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:02.422 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:02.423 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:04.053 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:04.053 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:05.524 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:05.524 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+
+=== RUN 20261204-191806 (wizard/theme) ===
+19:18:08.329 requested=1100x700 move=False frame=1100x700 client=1084x692 clientOrigin=34,56 OK
+19:18:10.529 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:10.530 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:12.014 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:12.015 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:15.789 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:15.790 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:22.283 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:22.283 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:24.441 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:24.441 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:25.952 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:25.952 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:54.371 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:54.372 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:57.312 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:57.313 win32 frame=1100x700 client=1084x692 clientOrigin=8,30

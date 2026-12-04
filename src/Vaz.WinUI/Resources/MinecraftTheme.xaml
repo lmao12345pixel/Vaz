@@ -139,13 +139,14 @@
       Đợt 24.2 — thang chữ (D1: phẳng hiện đại, D2: thoáng).
       Năm bậc, đủ cho hai màn, ít tên phải nhớ. Mọi TextBlock mới phải dùng một trong
       các bậc này, không đặt FontSize bằng số rời.
-      Bậc nhỏ nhất (11) vẫn đọc được dấu tiếng Việt — đã kiểm ở probe font.
+      Bậc nhỏ nhất là 12 (Master chốt: không dưới 12px). Label và Caption cùng cỡ 12,
+      khác nhau ở độ đậm — Caption dùng weight Normal cho chi tiết phụ.
     -->
     <x:Double x:Key="MkVibeFontDisplay">28</x:Double>
     <x:Double x:Key="MkVibeFontTitle">20</x:Double>
     <x:Double x:Key="MkVibeFontBody">14</x:Double>
     <x:Double x:Key="MkVibeFontLabel">12</x:Double>
-    <x:Double x:Key="MkVibeFontCaption">11</x:Double>
+    <x:Double x:Key="MkVibeFontCaption">12</x:Double>
 
     <!-- Độ đậm đi kèm từng bậc, để chỗ dùng không tự đoán -->
     <FontWeight x:Key="MkVibeWeightDisplay">SemiBold</FontWeight>
