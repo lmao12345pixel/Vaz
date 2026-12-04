@@ -28,6 +28,10 @@
             <SolidColorBrush x:Key="MkVibeWoodCardBorderBrush" Color="#4A3018" />
             <SolidColorBrush x:Key="MkVibeOverlayDimBrush" Color="#99000000" />
             <SolidColorBrush x:Key="MkVibeInputFloatingLabelBrush" Color="#E0FFFFFF" />
+            <!-- Đợt 24.2 — hệ card: viền mảnh, nền hover/pressed nhẹ -->
+            <SolidColorBrush x:Key="MkVibeCardBorderBrush" Color="#D8DEE6" />
+            <SolidColorBrush x:Key="MkVibeCardHoverBrush" Color="#FAFCFE" />
+            <SolidColorBrush x:Key="MkVibeCardPressedBrush" Color="#EEF2F6" />
 
             <Color x:Key="MkVibeLoaderVanillaTopColor">#5D9C3A</Color>
             <Color x:Key="MkVibeLoaderVanillaBottomColor">#8B5A2B</Color>
@@ -63,6 +67,10 @@
             <SolidColorBrush x:Key="MkVibeWoodCardBorderBrush" Color="#4A3018" />
             <SolidColorBrush x:Key="MkVibeOverlayDimBrush" Color="#99000000" />
             <SolidColorBrush x:Key="MkVibeInputFloatingLabelBrush" Color="#E0FFFFFF" />
+            <!-- Đợt 24.2 — hệ card: viền mảnh, nền hover/pressed nhẹ -->
+            <SolidColorBrush x:Key="MkVibeCardBorderBrush" Color="#333B47" />
+            <SolidColorBrush x:Key="MkVibeCardHoverBrush" Color="#2B323C" />
+            <SolidColorBrush x:Key="MkVibeCardPressedBrush" Color="#222830" />
 
             <Color x:Key="MkVibeLoaderVanillaTopColor">#5D9C3A</Color>
             <Color x:Key="MkVibeLoaderVanillaBottomColor">#8B5A2B</Color>
@@ -98,6 +106,10 @@
             <SolidColorBrush x:Key="MkVibeWoodCardBorderBrush" Color="#4A3018" />
             <SolidColorBrush x:Key="MkVibeOverlayDimBrush" Color="#99000000" />
             <SolidColorBrush x:Key="MkVibeInputFloatingLabelBrush" Color="#E0FFFFFF" />
+            <!-- Đợt 24.2 — hệ card: viền mảnh, nền hover/pressed nhẹ -->
+            <SolidColorBrush x:Key="MkVibeCardBorderBrush" Color="#333B47" />
+            <SolidColorBrush x:Key="MkVibeCardHoverBrush" Color="#2B323C" />
+            <SolidColorBrush x:Key="MkVibeCardPressedBrush" Color="#222830" />
 
             <Color x:Key="MkVibeLoaderVanillaTopColor">#5D9C3A</Color>
             <Color x:Key="MkVibeLoaderVanillaBottomColor">#8B5A2B</Color>
@@ -123,10 +135,59 @@
     -->
     <FontFamily x:Key="MkVibeUiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
 
-    <!-- Block geometry tokens -->
-    <x:Double x:Key="MkVibeBlockBorder">3</x:Double>
-    <Thickness x:Key="MkVibeBlockThickness">3</Thickness>
-    <CornerRadius x:Key="MkVibeBlockCorner">0</CornerRadius>
-    <x:Double x:Key="MkVibeTitleSize">22</x:Double>
+    <!--
+      Đợt 24.2 — thang chữ (D1: phẳng hiện đại, D2: thoáng).
+      Năm bậc, đủ cho hai màn, ít tên phải nhớ. Mọi TextBlock mới phải dùng một trong
+      các bậc này, không đặt FontSize bằng số rời.
+      Bậc nhỏ nhất (11) vẫn đọc được dấu tiếng Việt — đã kiểm ở probe font.
+    -->
+    <x:Double x:Key="MkVibeFontDisplay">28</x:Double>
+    <x:Double x:Key="MkVibeFontTitle">20</x:Double>
+    <x:Double x:Key="MkVibeFontBody">14</x:Double>
+    <x:Double x:Key="MkVibeFontLabel">12</x:Double>
+    <x:Double x:Key="MkVibeFontCaption">11</x:Double>
+
+    <!-- Độ đậm đi kèm từng bậc, để chỗ dùng không tự đoán -->
+    <FontWeight x:Key="MkVibeWeightDisplay">SemiBold</FontWeight>
+    <FontWeight x:Key="MkVibeWeightTitle">SemiBold</FontWeight>
+    <FontWeight x:Key="MkVibeWeightBody">Normal</FontWeight>
+    <FontWeight x:Key="MkVibeWeightLabel">SemiBold</FontWeight>
+
+    <!--
+      Đợt 24.2 — hệ card (D1). Bo góc 8, viền 1px, bóng rất nhẹ.
+      Bóng chỉ hiện khi rê chuột: card phẳng mặc định, nổi lên khi trỏ vào —
+      đây là thứ tạo phân cấp mà không cần viền dày.
+    -->
+    <CornerRadius x:Key="MkVibeCardCorner">8</CornerRadius>
+    <CornerRadius x:Key="MkVibeCardCornerSmall">6</CornerRadius>
+    <CornerRadius x:Key="MkVibeCardCornerPill">999</CornerRadius>
+    <Thickness x:Key="MkVibeCardBorderThickness">1</Thickness>
+    <Thickness x:Key="MkVibeCardPadding">16</Thickness>
+    <Thickness x:Key="MkVibeCardPaddingTight">12</Thickness>
+
+    <!-- Khoảng cách giữa các khối — D2: thoáng, nên rộng hơn mặc định WinUI -->
+    <x:Double x:Key="MkVibeSpaceXs">4</x:Double>
+    <x:Double x:Key="MkVibeSpaceSm">8</x:Double>
+    <x:Double x:Key="MkVibeSpaceMd">16</x:Double>
+    <x:Double x:Key="MkVibeSpaceLg">24</x:Double>
+    <x:Double x:Key="MkVibeSpaceXl">32</x:Double>
+
+    <!--
+      Bóng: KHÔNG khai báo ở đây. WinUI 3 không cho đặt DropShadow làm resource trong
+      ResourceDictionary (DropShadow thuộc Microsoft.UI.Composition, phải tạo bằng code
+      và gán vào UIElement.Shadow). Card dùng nền hover + viền đổi màu thay cho bóng —
+      xem MkVibeCardButtonStyle trong MinecraftStyles.xaml.
+    -->
+
+    <!--
+      Block geometry tokens (đợt 21) — ĐÃ ĐỔI GIÁ TRỊ ở 24.2 theo D1.
+      Tên giữ nguyên để 28 chỗ dùng không phải sửa; nội dung đổi từ "góc vuông, viền dày"
+      sang "bo nhẹ, viền mảnh". Chỗ nào cố ý cần góc vuông/viền dày (ô icon kiểu item slot)
+      thì ghim số trực tiếp, không dùng token này.
+    -->
+    <x:Double x:Key="MkVibeBlockBorder">1</x:Double>
+    <Thickness x:Key="MkVibeBlockThickness">1</Thickness>
+    <CornerRadius x:Key="MkVibeBlockCorner">8</CornerRadius>
+    <x:Double x:Key="MkVibeTitleSize">20</x:Double>
     <x:Double x:Key="MkVibeLabelSize">12</x:Double>
 </ResourceDictionary>
