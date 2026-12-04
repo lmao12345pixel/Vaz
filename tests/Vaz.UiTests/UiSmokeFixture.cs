@@ -52,6 +52,11 @@ public class UiSmokeFixture : IDisposable
         Window = window;
         WaitUntilResponsive();
         CaptureBellRect();
+
+        // Đợt 24.2: app có lúc khởi động ra kích thước sai (630-660px thay vì 700px).
+        // Ép lại ngay sau khi launch và ghi log để evidence đáng tin.
+        // KHÔNG dời vị trí ở bước này — app còn đang khởi tạo, dời cửa sổ lúc đó làm app tự đóng.
+        EnsureWindowSize(1100, 700, allowMove: false);
     }
 
     /// <summary>Tọa độ nút chuông lưu từ lúc khởi động (cây UIA còn nguyên) — dùng để hồi phục cây.</summary>
@@ -144,6 +149,10 @@ public class UiSmokeFixture : IDisposable
     /// <summary>
     /// Chụp ảnh cửa sổ hiện tại, lưu vào thư mục evidence.
     /// Phải đưa cửa sổ lên trước: FlaUI chụp theo vùng màn hình, cửa sổ bị che sẽ ra ảnh của app khác.
+    ///
+    /// Đợt 24.2: trước khi chụp, ép lại kích thước cửa sổ về 1100x700 và chờ UIA
+    /// báo đúng kích thước đó. Lý do: app có lúc chỉ cao 630-660px (đo được ở 3 lần chạy
+    /// liên tiếp cùng code) → ảnh bị cắt đáy, không dùng làm bằng chứng được.
     /// </summary>
     public string Shot(string title, string slug)
     {
@@ -154,6 +163,8 @@ public class UiSmokeFixture : IDisposable
         try
         {
             BringToFront();
+            EnsureWindowSize(1100, 700);
+            LogWin32Geometry();
             using var image = FlaUI.Core.Capturing.Capture.Element(Window);
             image.Bitmap.Save(path, ImageFormat.Png);
         }
@@ -164,6 +175,257 @@ public class UiSmokeFixture : IDisposable
 
         _shots.Add((file, title));
         return path;
+    }
+
+    /// <summary>
+    /// Ép cửa sổ về đúng kích thước + vị trí và chờ Win32 xác nhận đã đạt, tối đa 3 giây.
+    ///
+    /// Đợt 24.2: kiểm tra KÍCH THƯỚC thôi chưa đủ. Nguyên nhân thật của ảnh bị cắt đáy là
+    /// cửa sổ nằm ở (164,186) trên màn 1366x768, nên ~110px đáy client tràn ra ngoài màn hình
+    /// và ảnh chụp thiếu phần đó. Vì vậy phải kiểm tra cả gốc client phải nằm trong màn hình.
+    ///
+    /// LƯU Ý: chỉ dời cửa sổ khi nó thật sự tràn ra ngoài vùng làm việc. Dời cửa sổ lúc
+    /// app vừa khởi động khiến app tự đóng (đo được: vòng lặp MoveWindow quá sớm làm app
+    /// thoát sau ~2s). Vì vậy lần gọi đầu chỉ ép kích thước, không dời vị trí.
+    /// </summary>
+    public string EnsureWindowSize(int width, int height, bool allowMove = true)
+    {
+        var report = $"requested={width}x{height} move={allowMove}";
+        try
+        {
+            var deadline = DateTime.UtcNow.AddSeconds(3);
+            string last = report;
+
+            do
+            {
+                TryResize(width, height, allowMove);
+                Thread.Sleep(200);
+
+                var hwnd = Window.Properties.NativeWindowHandle.ValueOrDefault;
+                if (hwnd == IntPtr.Zero) break;
+
+                if (!NativeMethods.GetWindowRect(hwnd, out var frame))
+                {
+                    last = report + " GetWindowRect failed";
+                    continue;
+                }
+
+                NativeMethods.GetClientRect(hwnd, out var client);
+                var pt = new NativeMethods.POINT { X = 0, Y = 0 };
+                NativeMethods.ClientToScreen(hwnd, ref pt);
+
+                int frameW = frame.Right - frame.Left;
+                int frameH = frame.Bottom - frame.Top;
+                int clientH = client.Bottom - client.Top;
+
+                last = $"frame={frameW}x{frameH} client={client.Right}x{clientH} " +
+                        $"clientOrigin={pt.X},{pt.Y}";
+
+                // Đạt khi: đúng kích thước frame, và toàn bộ client nằm trong VÙNG LÀM VIỆC
+                // (trừ taskbar) — nếu tràn ra ngoài vùng làm việc thì ảnh chụp sẽ bị cắt.
+                var work = GetWorkArea();
+                bool sizeOk = frameW == width && frameH == height;
+                bool onScreen = pt.X >= work.x && pt.Y >= work.y &&
+                                pt.X + client.Right <= work.x + work.w &&
+                                pt.Y + clientH <= work.y + work.h;
+
+                if (sizeOk && onScreen)
+                {
+                    LogWindowSize(report + " " + last + " OK");
+                    return last;
+                }
+            } while (DateTime.UtcNow < deadline);
+
+            LogWindowSize(report + " " + last + " MISMATCH");
+            return last;
+        }
+        catch (Exception ex)
+        {
+            LogWindowSize(report + " exception=" + ex.GetType().Name);
+            return report + " exception=" + ex.GetType().Name;
+        }
+    }
+
+    private static int ScreenWidth => (int)NativeMethods.GetSystemMetrics(0);
+    private static int ScreenHeight => (int)NativeMethods.GetSystemMetrics(1);
+
+    private void TryResize(int width, int height, bool allowMove = true)
+    {
+        // FlaUI 5.0.0: IWindowPattern không có Move/Resize. Dùng Win32 trực tiếp —
+        // MoveWindow đặt cả vị trí lẫn kích thước trong một lệnh.
+        //
+        // Đợt 24.2: MoveWindow(0,0) tưởng đã đủ, nhưng thực tế cửa sổ vẫn nằm ở (164,186)
+        // trên màn 1366x768 → phần đáy client (692px cao) tràn ra ngoài màn hình, ảnh chụp
+        // bị cắt. Phải ép vị trí VÀ kích thước, rồi chờ Win32 xác nhận đã đúng.
+        //
+        // Vị trí đặt theo VÙNG LÀM VIỆC (trừ taskbar), không phải (0,0) — đặt ở (0,0) thì
+        // taskbar của Windows đè lên titlebar và đáy cửa sổ, ảnh chụp lại bị bẩn.
+        try
+        {
+            var hwnd = Window.Properties.NativeWindowHandle.ValueOrDefault;
+            if (hwnd == IntPtr.Zero) return;
+
+            var (workX, workY, workW, workH) = GetWorkArea();
+
+            // Chỉ dời khi cửa sổ thật sự tràn ra ngoài vùng làm việc.
+            bool needsMove = false;
+            if (NativeMethods.GetClientRect(hwnd, out var client))
+            {
+                var pt = new NativeMethods.POINT { X = 0, Y = 0 };
+                NativeMethods.ClientToScreen(hwnd, ref pt);
+                needsMove = pt.X < workX || pt.Y < workY ||
+                            pt.X + client.Right > workX + workW ||
+                            pt.Y + client.Bottom > workY + workH;
+            }
+
+            if (!allowMove && needsMove)
+            {
+                // Chỉ đặt kích thước, giữ nguyên vị trí.
+                NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, 0, 0, width, height,
+                    NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+                return;
+            }
+
+            int x = workX;
+            int y = workY;
+
+            if (allowMove)
+            {
+                NativeMethods.MoveWindow(hwnd, x, y, width, height, true);
+            }
+            else
+            {
+                NativeMethods.SetWindowPos(hwnd, IntPtr.Zero, 0, 0, width, height,
+                    NativeMethods.SWP_NOMOVE | NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+            }
+        }
+        catch
+        {
+            // không phải cửa sổ chuẩn — bỏ qua
+        }
+    }
+
+    /// <summary>Vùng làm việc của màn hình (trừ taskbar).</summary>
+    private (int x, int y, int w, int h) GetWorkArea()
+    {
+        try
+        {
+            var hwnd = Window.Properties.NativeWindowHandle.ValueOrDefault;
+            var monitor = NativeMethods.MonitorFromWindow(hwnd, 2 /* MONITOR_DEFAULTTONEAREST */);
+            if (monitor != IntPtr.Zero)
+            {
+                var mi = new NativeMethods.MONITORINFO { cbSize = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.MONITORINFO>() };
+                if (NativeMethods.GetMonitorInfo(monitor, ref mi))
+                {
+                    return (mi.rcWork.Left, mi.rcWork.Top,
+                            mi.rcWork.Right - mi.rcWork.Left,
+                            mi.rcWork.Bottom - mi.rcWork.Top);
+                }
+            }
+        }
+        catch { }
+
+        return (0, 0, ScreenWidth, ScreenHeight);
+    }
+
+    private static class NativeMethods
+    {
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public static extern bool MoveWindow(IntPtr hWnd, int x, int y, int nWidth, int nHeight, bool bRepaint);
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct RECT
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct POINT
+        {
+            public int X, Y;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public static extern bool GetClientRect(IntPtr hWnd, out RECT lpRect);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
+
+        public const uint SWP_NOZORDER = 0x0004;
+        public const uint SWP_NOACTIVATE = 0x0010;
+        public const uint SWP_NOMOVE = 0x0002;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter,
+            int x, int y, int cx, int cy, uint uFlags);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        public static extern int GetSystemMetrics(int nIndex);
+
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+        public struct MONITORINFO
+        {
+            public int cbSize;
+            public RECT rcMonitor;
+            public RECT rcWork;
+            public int dwFlags;
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        public static extern IntPtr MonitorFromWindow(IntPtr hwnd, int dwFlags);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Auto)]
+        [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+        public static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+    }
+
+    private void LogWindowSize(string report)
+    {
+        try
+        {
+            File.AppendAllText(Path.Combine(EvidenceDir, "window-size.txt"), $"{DateTime.Now:HH:mm:ss.fff} {report}\n");
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Ghi lại kích thước thật của cửa sổ theo Win32: frame rect, client rect, và vị trí
+    /// client trên màn hình. Dùng để phân biệt "cửa sổ nhỏ" với "ảnh bị cắt".
+    /// </summary>
+    private void LogWin32Geometry()
+    {
+        try
+        {
+            var hwnd = Window.Properties.NativeWindowHandle.ValueOrDefault;
+            if (hwnd == IntPtr.Zero) return;
+
+            if (!NativeMethods.GetWindowRect(hwnd, out var frame))
+            {
+                LogWindowSize("win32 GetWindowRect failed");
+                return;
+            }
+
+            NativeMethods.GetClientRect(hwnd, out var client);
+
+            var pt = new NativeMethods.POINT { X = 0, Y = 0 };
+            NativeMethods.ClientToScreen(hwnd, ref pt);
+
+            LogWindowSize(
+                $"win32 frame={frame.Right - frame.Left}x{frame.Bottom - frame.Top} " +
+                $"client={client.Right}x{client.Bottom} clientOrigin={pt.X},{pt.Y}");
+        }
+        catch (Exception ex)
+        {
+            LogWindowSize("win32 exception=" + ex.GetType().Name);
+        }
     }
 
     /// <summary>

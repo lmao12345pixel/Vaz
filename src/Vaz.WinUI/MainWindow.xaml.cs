@@ -98,7 +98,10 @@ public sealed partial class MainWindow : Window
         NotificationBellButton.SizeChanged += (_, _) => UpdateTitleBarPassthroughRegions();
         try
         {
-            AppWindow.Resize(new Windows.Graphics.SizeInt32(1100, 700));
+            // Đợt 24.2: Resize trong constructor bị WinUI ghi đè khi kích hoạt cửa sổ —
+            // app nhiều lúc chỉ cao ~630-660px, khiến ảnh evidence bị cắt đáy ngẫu nhiên
+            // giữa các lần chạy. Đặt kích thước MỘT LẦN khi cửa sổ đã kích hoạt.
+            EnforceStartupWindowSize();
         }
         catch { }
 
@@ -233,6 +236,17 @@ public sealed partial class MainWindow : Window
                 }));
             }
         }
+
+        // Đợt 24.2: kích thước cửa sổ phải được đặt lại SAU khi WinUI kích hoạt cửa sổ,
+        // nếu không WinUI ghi đè và app có thể cao 630-660px thay vì 700px (ảnh bị cắt đáy).
+        // Chỉ đặt ở lần kích hoạt đầu tiên — sau đó người dùng tự do đổi kích thước.
+        var sizeEnforced = false;
+        Activated += (_, _) =>
+        {
+            if (sizeEnforced) return;
+            sizeEnforced = true;
+            EnforceStartupWindowSize();
+        };
     }
 
     public void NavigateTo(Type pageType, object? parameter = null)
@@ -449,6 +463,53 @@ public sealed partial class MainWindow : Window
             ContentFrame.Navigate(pageType, parameter, transition);
         else
             ContentFrame.Navigate(pageType, null, transition);
+    }
+
+    /// <summary>
+    /// Đặt kích thước cửa sổ về 1100x700 (logical) sau khi cửa sổ đã kích hoạt.
+    ///
+    /// Đợt 24.2: trước đây Resize() được gọi trong constructor, tức là TRƯỚC khi WinUI
+    /// kích hoạt cửa sổ. WinUI sau đó áp kích thước riêng của nó và ghi đè kết quả —
+    /// app nhiều lần chỉ còn cao ~630-660px thay vì 700px, khiến ảnh evidence bị cắt
+    /// đáy ở các lần chạy khác nhau (đo được: 700 / 660 / 634 px trong 3 lần liên tiếp
+    /// với cùng một code). Gọi lại sau khi kích hoạt thì kích thước ổn định.
+    ///
+    /// Ngoài ra kích thước bị kẹp theo vùng làm việc của màn hình để cửa sổ không
+    /// tràn ra ngoài (màn 1366x768 chỉ còn ~738px chiều cao làm việc).
+    /// </summary>
+    private void EnforceStartupWindowSize()
+    {
+        const int targetWidth = 1100;
+        const int targetHeight = 700;
+
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        if (hwnd == IntPtr.Zero) return;
+
+        var dpi = GetDpiForWindow(hwnd);
+        var scale = dpi > 0 ? (float)dpi / 96.0f : 1.0f;
+
+        int width = (int)(targetWidth * scale);
+        int height = (int)(targetHeight * scale);
+
+        // Kẹp theo vùng làm việc (trừ taskbar) để cửa sổ luôn nằm trọn trong màn hình.
+        var hMon = MonitorFromWindow(hwnd, 2 /* MONITOR_DEFAULTTONEAREST */);
+        if (hMon != IntPtr.Zero)
+        {
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (GetMonitorInfo(hMon, ref mi))
+            {
+                int workWidth = mi.rcWork.right - mi.rcWork.left;
+                int workHeight = mi.rcWork.bottom - mi.rcWork.top;
+                if (workWidth > 0 && width > workWidth) width = workWidth;
+                if (workHeight > 0 && height > workHeight) height = workHeight;
+            }
+        }
+
+        try
+        {
+            AppWindow.Resize(new Windows.Graphics.SizeInt32(width, height));
+        }
+        catch { }
     }
 
     private IntPtr WindowSubclass(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam, UIntPtr uIdSubclass, IntPtr dwRefData)
