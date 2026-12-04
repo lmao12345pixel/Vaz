@@ -23,7 +23,7 @@
                        Text="Kiểm tra cấu hình trước khi tạo instance."
                        Margin="0,0,0,24"
                        FontSize="13"
-                       FontFamily="{ThemeResource MkVibePixelFont}"
+                       FontFamily="{ThemeResource MkVibeUiFont}"
                        Foreground="{ThemeResource MkVibeMutedTextBrush}" />
         </StackPanel>
 
@@ -58,7 +58,7 @@
                 <TextBlock x:Name="VersionLine"
                            Grid.Row="1"
                            Text="Minecraft 1.21.1"
-                           FontFamily="{ThemeResource MkVibePixelFont}"
+                           FontFamily="{ThemeResource MkVibeUiFont}"
                            FontSize="12"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
@@ -67,7 +67,7 @@
                 <TextBlock x:Name="LoaderLine"
                            Grid.Row="2"
                            Text="Fabric"
-                           FontFamily="{ThemeResource MkVibePixelFont}"
+                           FontFamily="{ThemeResource MkVibeUiFont}"
                            FontSize="10"
                            FontWeight="Medium"
                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
@@ -88,7 +88,7 @@
                              HorizontalAlignment="Stretch" />
                     <TextBlock x:Name="FloatingLabel"
                                Text="Tên instance"
-                               FontFamily="{ThemeResource MkVibePixelFont}"
+                               FontFamily="{ThemeResource MkVibeUiFont}"
                                FontSize="9"
                                Foreground="{ThemeResource MkVibeInputFloatingLabelBrush}"
                                Margin="16,6,16,0"
@@ -180,11 +180,11 @@
                                              Value="0"
                                              VerticalAlignment="Center" />
 
-                                <!-- Cột 3: TextBlock % (font MkVibePixelFont, 9px) -->
+                                <!-- Cột 3: TextBlock % (font MkVibeUiFont, 9px) -->
                                 <TextBlock x:Name="PercentText"
                                            Grid.Column="2"
                                            Text="0%"
-                                           FontFamily="{ThemeResource MkVibePixelFont}"
+                                           FontFamily="{ThemeResource MkVibeUiFont}"
                                            FontSize="9"
                                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                            VerticalAlignment="Center" />

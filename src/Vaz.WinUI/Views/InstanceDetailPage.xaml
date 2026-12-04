@@ -227,7 +227,7 @@
                         Text="F"
                         FontSize="20"
                         FontWeight="Bold"
-                        FontFamily="{ThemeResource MkVibePixelFont}"
+                        FontFamily="{ThemeResource MkVibeUiFont}"
                         Foreground="{ThemeResource MkVibeEmeraldBrush}"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center" />
@@ -260,7 +260,7 @@
                         <TextBlock
                             Text="{x:Bind ViewModel.LoaderDisplay, Mode=OneWay}"
                             FontSize="12"
-                            FontFamily="{ThemeResource MkVibePixelFont}"
+                            FontFamily="{ThemeResource MkVibeUiFont}"
                             FontWeight="SemiBold"
                             Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                     </Border>

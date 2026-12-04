@@ -9,7 +9,7 @@
                 Background="{ThemeResource MkVibeEmeraldBrush}"
                 BorderBrush="{ThemeResource MkVibeEmeraldBrush}"
                 BorderThickness="1.2" VerticalAlignment="Center">
-            <TextBlock x:Name="Label1" Text="1" FontSize="11" FontFamily="{ThemeResource MkVibePixelFont}" FontWeight="SemiBold"
+            <TextBlock x:Name="Label1" Text="1" FontSize="11" FontFamily="{ThemeResource MkVibeUiFont}" FontWeight="SemiBold"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        Foreground="{ThemeResource SolidBackgroundFillColorBaseBrush}" />
         </Border>
@@ -27,7 +27,7 @@
                 Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1.2" VerticalAlignment="Center">
-            <TextBlock x:Name="Label2" Text="2" FontSize="10" FontFamily="{ThemeResource MkVibePixelFont}" FontWeight="SemiBold"
+            <TextBlock x:Name="Label2" Text="2" FontSize="10" FontFamily="{ThemeResource MkVibeUiFont}" FontWeight="SemiBold"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
         </Border>
@@ -45,7 +45,7 @@
                 Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1.2" VerticalAlignment="Center">
-            <TextBlock x:Name="Label3" Text="3" FontSize="10" FontFamily="{ThemeResource MkVibePixelFont}" FontWeight="SemiBold"
+            <TextBlock x:Name="Label3" Text="3" FontSize="10" FontFamily="{ThemeResource MkVibeUiFont}" FontWeight="SemiBold"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
         </Border>

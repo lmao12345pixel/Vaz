@@ -65,7 +65,7 @@
                 </Grid>
 
                 <TextBlock Grid.Row="1" x:Name="VersionText" Text="1.21.1" FontSize="17"
-                           FontFamily="{ThemeResource MkVibePixelFont}"
+                           FontFamily="{ThemeResource MkVibeUiFont}"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource MkVibeTextBrush}" />
 

@@ -10,7 +10,7 @@
             <TextBlock Text="Chọn phiên bản Minecraft — bản đã cài có nhãn &#8220;Đã cài&#8221;."
                        Margin="0,0,0,12"
                        FontSize="13"
-                       FontFamily="{ThemeResource MkVibePixelFont}"
+                       FontFamily="{ThemeResource MkVibeUiFont}"
                        Foreground="{ThemeResource MkVibeMutedTextBrush}" />
         </StackPanel>
 

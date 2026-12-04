@@ -22,7 +22,7 @@
 
     <!-- Tiêu đề pixel (font fallback + đậm) -->
     <Style x:Key="MkVibeTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{ThemeResource MkVibePixelFont}" />
+        <Setter Property="FontFamily" Value="{ThemeResource MkVibeUiFont}" />
         <Setter Property="FontSize" Value="22" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="{ThemeResource MkVibeTextBrush}" />
@@ -31,7 +31,7 @@
 
     <!-- Nhãn phụ / breadcrumb -->
     <Style x:Key="MkVibeLabelStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{ThemeResource MkVibePixelFont}" />
+        <Setter Property="FontFamily" Value="{ThemeResource MkVibeUiFont}" />
         <Setter Property="FontSize" Value="{ThemeResource MkVibeLabelSize}" />
         <Setter Property="Foreground" Value="{ThemeResource MkVibeMutedTextBrush}" />
     </Style>
@@ -51,7 +51,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource MkVibeDirtBrush}" />
         <Setter Property="BorderThickness" Value="{ThemeResource MkVibeBlockThickness}" />
         <Setter Property="CornerRadius" Value="{ThemeResource MkVibeBlockCorner}" />
-        <Setter Property="FontFamily" Value="{ThemeResource MkVibePixelFont}" />
+        <Setter Property="FontFamily" Value="{ThemeResource MkVibeUiFont}" />
         <Setter Property="FontWeight" Value="Bold" />
     </Style>
 
@@ -64,7 +64,7 @@
 
     <!-- Settings section header: Pixel font size 14 màu Accent (S2) -->
     <Style x:Key="MkVibeSectionHeaderStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{ThemeResource MkVibePixelFont}" />
+        <Setter Property="FontFamily" Value="{ThemeResource MkVibeUiFont}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Foreground" Value="{ThemeResource MkVibeEmeraldBrush}" />
         <Setter Property="Margin" Value="0,0,0,16" />

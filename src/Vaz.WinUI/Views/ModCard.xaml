@@ -220,7 +220,7 @@
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock
                             Text="{x:Bind Item.Title, Mode=OneWay}"
-                            FontFamily="{ThemeResource MkVibePixelFont}"
+                            FontFamily="{ThemeResource MkVibeUiFont}"
                             FontSize="10"
                             FontWeight="SemiBold"
                             TextTrimming="CharacterEllipsis" />

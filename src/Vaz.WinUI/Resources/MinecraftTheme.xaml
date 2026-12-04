@@ -116,8 +116,13 @@
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
-    <!-- Font: PressStart2P-Regular.ttf → ms-appx:///Assets/Fonts/... -->
-    <FontFamily x:Key="MkVibePixelFont">ms-appx:///Assets/Fonts/PressStart2P-Regular.ttf#Press Start 2P</FontFamily>
+    <!--
+      Font giao diện (đợt 24, F4): bỏ hẳn Press Start 2P — font pixel không có dấu tiếng Việt
+      nên chữ như "Ắ Ề Ợ ữ" bị vỡ. Dùng Segoe UI Variable; máy không có (Windows 10) thì
+      DirectWrite tự lùi về Segoe UI mặc định của hệ thống.
+      Token đổi tên MkVibePixelFont → MkVibeUiFont để tên không nói sai nội dung.
+    -->
+    <FontFamily x:Key="MkVibeUiFont">Segoe UI Variable Text</FontFamily>
 
     <!-- Block geometry tokens -->
     <x:Double x:Key="MkVibeBlockBorder">3</x:Double>
