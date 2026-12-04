@@ -55,6 +55,12 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | `9835444` | 24.2 — gói bằng chứng + nâng bậc chữ nhỏ nhất lên 12px |
 | `22c6938` | 24.2 — xoá dải probe font (XAML + code-behind + `FontProbeTests.cs`) |
 
+### Commit của đợt 24.3
+
+| Commit | Nội dung |
+|---|---|
+| `3aa04d0` | 24.3 — icon loader chính thức (Fabric, Quilt, NeoForge; Forge dùng chữ) |
+
 ## Quyết định còn áp dụng khi làm tiếp
 
 - **Công tắc "Chỉ bản Release" mặc định BẬT ở CẢ HAI màn** (Tạo instance và Đổi phiên bản) — không có ngoại lệ.
