@@ -44,19 +44,25 @@ public sealed class VanillaInstaller : ILoaderInstaller
 
         Directory.CreateDirectory(instancePath);
 
+        // fileProgress chỉ ghi log: thanh tiến trình do byteProgress điều khiển để không
+        // hai nguồn cùng tranh nhau cập nhật phần trăm (đợt 23, mục 1).
         var fileProgress = new Progress<InstallerProgressChangedEventArgs>(e =>
+            _logger.LogDebug("Tải {Name} ({Done}/{Total})", e.Name, e.ProgressedTasks, e.TotalTasks));
+
+        // Tiến trình theo BYTE — Master chốt Q11: đo byte, không đo số file.
+        // TotalBytes = 0 ở một số giai đoạn (vd chuẩn bị) → Percent = -1 để UI hiện vô định.
+        var byteProgress = new Progress<CmlLib.Core.ByteProgress>(e =>
         {
-            var percent = e.TotalTasks > 0 ? (double)e.ProgressedTasks / e.TotalTasks * 100.0 : -1;
+            if (e.TotalBytes <= 0) return;
+
+            var percent = (double)e.ProgressedBytes / e.TotalBytes * 100.0;
             progress?.Report(new InstallerProgress
             {
                 Stage = InstallerStage.Downloading,
-                Percent = percent,
-                Message = string.IsNullOrWhiteSpace(e.Name)
-                    ? $"Đang tải Minecraft {mcVersion} ({e.ProgressedTasks}/{e.TotalTasks})..."
-                    : $"Đang tải {e.Name} ({e.ProgressedTasks}/{e.TotalTasks})..."
+                Percent = Math.Clamp(percent, 0, 100),
+                Message = $"Đang tải {Mb(e.ProgressedBytes)} / {Mb(e.TotalBytes)}"
             });
         });
-        var byteProgress = new Progress<CmlLib.Core.ByteProgress>(); // no-op — tránh null
 
         progress?.Report(new InstallerProgress
         {
@@ -65,7 +71,11 @@ public sealed class VanillaInstaller : ILoaderInstaller
             Message = $"Đang tải Minecraft {mcVersion}..."
         });
 
-        await _launcher.InstallAsync(mcVersion, fileProgress, byteProgress, ct);
+        // GỐC LỖI "not responding" (đo 2026-12-04: UI đóng băng 301/307 giây):
+        // CmlLib.InstallAsync chạy phần lớn công việc đồng bộ trên luồng gọi. Gọi thẳng từ
+        // UI thread sẽ chặn cửa sổ. Chạy trên thread pool; hai Progress<T> ở trên được tạo
+        // trên UI thread nên callback vẫn marshal về UI an toàn.
+        await Task.Run(() => _launcher.InstallAsync(mcVersion, fileProgress, byteProgress, ct), ct);
 
         progress?.Report(new InstallerProgress
         {
@@ -75,4 +85,6 @@ public sealed class VanillaInstaller : ILoaderInstaller
         });
         _logger.LogInformation("Installed vanilla {Version}", mcVersion);
     }
+
+    private static string Mb(long bytes) => $"{bytes / 1024.0 / 1024.0:F1} MB";
 }

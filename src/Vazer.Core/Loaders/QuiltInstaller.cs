@@ -61,7 +61,9 @@ public sealed class QuiltInstaller : ILoaderInstaller
             Message = $"Đang cài Quilt {resolved} cho Minecraft {mcVersion}..."
         });
 
-        var versionName = await installer.Install(mcVersion, resolved, new MinecraftPath(instancePath));
+        // CmlLibQuilt.Install tải + ghi file đồng bộ trên luồng gọi → chạy nền (đợt 23, mục 1).
+        var versionName = await Task.Run(
+            () => installer.Install(mcVersion, resolved, new MinecraftPath(instancePath)), ct);
 
         progress?.Report(new InstallerProgress
         {

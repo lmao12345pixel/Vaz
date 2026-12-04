@@ -61,7 +61,10 @@ public sealed class FabricInstaller : ILoaderInstaller
             Message = $"Đang cài Fabric {resolved} cho Minecraft {mcVersion}..."
         });
 
-        var versionName = await installer.Install(mcVersion, resolved, new MinecraftPath(instancePath));
+        // CmlLibFabric.Install tải + ghi file đồng bộ trên luồng gọi → phải chạy nền,
+        // nếu không UI thread bị chặn y như Vanilla (đợt 23, mục 1).
+        var versionName = await Task.Run(
+            () => installer.Install(mcVersion, resolved, new MinecraftPath(instancePath)), ct);
 
         progress?.Report(new InstallerProgress
         {
