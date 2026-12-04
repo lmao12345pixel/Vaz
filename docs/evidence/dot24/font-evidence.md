@@ -39,8 +39,8 @@ exit=1 (1 = 0 kết quả)
 
 | Chỗ bị loại | Lý do |
 |---|---|
-| `docs/evidence/font-evidence.md` (chính file này) | File này phải nhắc tên font cũ để làm bằng chứng, nếu không loại thì grep tự khớp chính nó. |
-| `docs/evidence/dot21/` | **Báo cáo lịch sử của đợt 21**, ghi trạng thái lúc đợt 21 còn đang dùng font pixel. Sửa lại tài liệu lịch sử là viết sai quá khứ — Master yêu cầu hoàn lại. 2 dòng còn lại: `docs/evidence/dot21/minecraft-vibe-report.md:39` và `:104-105`. |
+| `docs/evidence/dot24/font-evidence.md` (chính file này) | File này phải nhắc tên font cũ để làm bằng chứng, nếu không loại thì grep tự khớp chính nó. |
+| `docs/evidence/dot21/` | **Báo cáo lịch sử của đợt 21**, ghi trạng thái lúc đợt 21 còn đang dùng font pixel. Sửa lại tài liệu lịch sử là viết sai quá khứ — Master yêu cầu hoàn lại. 3 dòng còn lại: `docs/evidence/dot21/minecraft-vibe-report.md:39`, `:104`, `:105`. |
 
 Ngoài `dot21`, không còn tham chiếu nào ở tài liệu lịch sử nào khác.
 
