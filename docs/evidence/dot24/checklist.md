@@ -23,9 +23,15 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | 9 | Đang cài thì đóng app (và kill Task Manager) → mở lại "Chưa hoàn tất" + "Cài tiếp", Chơi tắt; Cài tiếp không tải lại file đã đủ | ☐ |
 | 10 | Gạt Release rồi đóng mở app → giữ nguyên; xóa settings.json → mặc định bật | ☐ |
 | 11 | Ngắt mạng ở trang chi tiết → banner + "Thử lại"; bật mạng, Thử lại → xong | ☐ |
-| 12 | Mọi màn một font; chữ có dấu tiếng Việt đủ, không bị cắt | ☐ |
+| 12 | Mọi màn một font; chữ có dấu tiếng Việt đủ, không bị cắt | ☐ chờ Master |
 | 13 | Đổi phiên bản: không ô tên, nút "Đổi phiên bản", version hiện tại nhãn "Đang dùng"; world/mods còn nguyên; dialog cũ không còn | ☐ |
 | 14 | Gập Mods rồi vào lại hoặc đóng mở app → mọi khối mở | ☐ |
+
+## Trạng thái các mục đã thi
+
+| Mục | Trạng thái | Bằng chứng |
+|---|---|---|
+| 24.1 — Font toàn app | Xong, Master đã duyệt | commit `4d2816b` + `b14a621`; `docs/evidence/dot24/font-evidence.md` |
 
 ## Thứ tự thi công
 
