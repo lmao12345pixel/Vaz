@@ -36,7 +36,7 @@ User đã chốt 3 quyết định trước khi implement:
 
 **Tạo mới (trong PHẠM VI):**
 - `src/Vaz.WinUI/Resources/MinecraftTheme.xaml` — `MkVibe*` Color/Brush trong
-  ThemeDictionaries (Light/Dark/Default), `MkVibePixelFont`, block geometry tokens.
+  ThemeDictionaries (Light/Dark/Default), `MkVibeUiFont`, block geometry tokens.
 - `src/Vaz.WinUI/Resources/MinecraftStyles.xaml` — `MkVibePanelStyle`,
   `MkVibeCardStyle`, `MkVibeTitleStyle`, `MkVibeLabelStyle`, `MkVibeBadgeStyle`,
   `MkVibePrimaryButtonStyle`, `MkVibeFurnaceProgressStyle`, `MkVibeGlintStyle`.
@@ -101,8 +101,8 @@ Theo quy tắc dự án: không đánh PASS khi thiếu runtime evidence.
 
 1. **Mockup HTML không tồn tại** → toàn bộ chi tiết Phase 2/3 là suy luận, cần user đối
    chiếu với bản mockup đã duyệt khi có file.
-2. **Pixel font chưa thật**: `MkVibePixelFont = "Segoe UI"`; muốn đúng voxel look cần
-   cung cấp `Assets/Fonts/Minecraftia.ttf` (ngoài PHẠM VI hiện tại).
+2. **Pixel font chưa thật**: `MkVibeUiFont = "Segoe UI"`; muốn đúng voxel look cần
+   cung cấp `Assets/Fonts/Segoe UI Variable Text` (ngoài PHẠM VI hiện tại).
 3. **Một số màu hard-code có sẵn chưa dọn**: gradient stops trong
    `WizardStep2Loader.xaml` / `WizardStep3Confirm.xaml` và `Background="#1AFFFFFF"`
    của `NameBox`. Các **style mới** đều dùng ThemeResource; phần cũ giữ nguyên để

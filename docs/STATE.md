@@ -40,7 +40,7 @@
 
 - **Đợt 21:** Minecraft Vibe design tokens (`MkVibe*`) đã define trong `MinecraftTheme.xaml`.
 - Light/Dark variants đầy đủ. Loader gradient colors đã có.
-- Chưa rõ: font Minecraftia.ttf chưa được cung cấp, fallback "Segoe UI".
+- Font giao diện: token `MkVibeUiFont` = Segoe UI Variable Text (fallback Segoe UI). Đợt 24 đã bỏ font pixel vì không có dấu tiếng Việt.
 
 ## Contracts vs Implementation gap
 
@@ -84,7 +84,7 @@ Tổng: 4/19 contracts đã có code, 15/19 chưa triển khai.
 
 - **AppThemeManager:** 3 themes (dark/light/obsidian), 5 accents (emerald/cyan/violet/amber/rose), reduce-motion support. Runtime mutation, no reload.
 - **GpuTierDetector:** Registry-based detection. Intel HD 4600 → Lite; NVIDIA/AMD/Intel Arc → Full. User override supported via GpuTierStore.
-- **MkVibe design tokens:** Đợt 21. Light/Dark variants complete. Loader gradients defined. Font Minecraftia.ttf chưa có (fallback Segoe UI).
+- **MkVibe design tokens:** Đợt 21. Light/Dark variants complete. Loader gradients defined. Font: MkVibeUiFont = Segoe UI Variable Text (fallback Segoe UI), đợt 24 đã bỏ font pixel.
 
 ## JSON serialization
 

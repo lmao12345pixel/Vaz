@@ -117,10 +117,9 @@
     </ResourceDictionary.ThemeDictionaries>
 
     <!--
-      Font giao diện (đợt 24, F4): bỏ hẳn Press Start 2P — font pixel không có dấu tiếng Việt
-      nên chữ như "Ắ Ề Ợ ữ" bị vỡ. Dùng Segoe UI Variable; máy không có (Windows 10) thì
+      Font giao diện (đợt 24, F4): font pixel cũ không có dấu tiếng Việt nên chữ như
+      "Ắ Ề Ợ ữ" bị vỡ. Dùng Segoe UI Variable; máy không có (Windows 10) thì
       DirectWrite tự lùi về Segoe UI mặc định của hệ thống.
-      Token đổi tên MkVibePixelFont → MkVibeUiFont để tên không nói sai nội dung.
     -->
     <FontFamily x:Key="MkVibeUiFont">Segoe UI Variable Text</FontFamily>
 

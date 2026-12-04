@@ -22,7 +22,7 @@ dotnet_diagnostic.CS4014.severity = warning
 dotnet_diagnostic.VSTHRD110.severity = warning
 
 # Dot 21 — Minecraft Vibe design tokens (resource definitions only, never in usage sites):
-#   MkVibePixelFont  : pixel font token, fallback "Segoe UI" until Minecraftia.ttf is supplied
+#   MkVibeUiFont     : UI font token ("Segoe UI Variable Text", fallback Segoe UI) — dot 24 replaced the pixel font
 #   MkVibe*Brush     : Light/Dark/Default variants in Resources/MinecraftTheme.xaml
 #   MkVibe*Style     : block-bordered styles in Resources/MinecraftStyles.xaml
 # Usage sites must reference them via {ThemeResource ...}; no hard-coded colors.

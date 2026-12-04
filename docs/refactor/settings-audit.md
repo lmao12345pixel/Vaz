@@ -72,11 +72,11 @@
 - `VazAccentButtonStyle` — button style
 - `VazRadiusSm` = 7, `VazRadiusMd` = 12
 - `VazPaddingMd` = 16, `VazPaddingLg` = 24
-- `MkVibePixelFont` — Press Start 2P (dùng ở loader/wizard, chưa dùng ở Settings section header)
+- `MkVibeUiFont` — Segoe UI Variable Text (dùng ở loader/wizard, chưa dùng ở Settings section header)
 
 ### Cần thêm (cho Hybrid redesign)
 - `MkVibeAccentBrush` key mới dành riêng section header (hiện `VazAccentBrush` dùng chung, OK nhưng nên đổi tên rõ hơn)
-- `MkVibeSectionHeaderStyle` — TextBlock style (Press Start 2P, 14px, accent color)
+- `MkVibeSectionHeaderStyle` — TextBlock style (Segoe UI Variable Text, 14px, accent color)
 - `MkVibeSidebarItemStyle` — RadioButton/Toggle style (active state)
 - `MkVibeCardCorner` = 8 (hiện SettingsCardStyle dùng VazRadiusMd=12, đề xuất 8 cho hybrid mượt hơn)
 
@@ -107,7 +107,7 @@
 ```
 
 **Sidebar:** 200-240px, `VazPaneBackgroundBrush`, item có icon Fluent 20px + label, active = accent left border + bold.  
-**Content:** padding 24px, section header Press Start 2P 14px accent, card MkVibeSurfaceBrush + border + radius 8 + padding 16.  
+**Content:** padding 24px, section header Segoe UI Variable Text 14px accent, card MkVibeSurfaceBrush + border + radius 8 + padding 16.  
 **Behavior:** click sidebar item → switch `SelectedCategoryKey` → visibility converter show/hide section. Mỗi section có nút collapse mũi tên `[⌄]` (optional S3).
 
 ---
@@ -153,7 +153,7 @@
 
 ### S3 (P2) — Vibe tokens + section header
 **Scope:**
-- Section header dùng `MkVibePixelFont` (Press Start 2P) size 14px, accent.
+- Section header dùng `MkVibeUiFont` (Segoe UI Variable Text) size 14px, accent.
 - Border/radius theo token: `VazRadiusMd` hoặc `MkVibeBlockCorner` mới (8).
 - Sidebar active state: left border 3px accent + background `VazAccentSubtleBrush`.
 
@@ -178,7 +178,7 @@
 - `MkVibeSurfaceBrush`, `MkVibeTextBrush`, `MkVibeMutedTextBrush`, `MkVibeGlintBrush`, `MkVibeFurnaceBrush`
 - `MkVibePixelBorderBrush`, `MkVibeSlotHighlightBrush`, `MkVibeSlotSubtleBorderBrush`, `MkVibeWoodCardBorderBrush`
 - `MkVibeOverlayDimBrush`, `MkVibeInputFloatingLabelBrush`
-- `MkVibePixelFont` (Press Start 2P)
+- `MkVibeUiFont` (Segoe UI Variable Text)
 - `VazAccentBrush`, `VazAccentHoverBrush`, `VazAccentPressedBrush`, `VazAccentSubtleBrush`
 - `VazRadiusSm`(7), `VazRadiusMd`(12), `VazRadiusLg`(16)
 - `VazPaddingMd`(16), `VazPaddingLg`(24)
@@ -186,7 +186,7 @@
 ### Cần thêm
 | Token | Giá trị | Mục đích |
 |---|---|---|
-| `MkVibeSectionHeaderStyle` | TextBlock style | Press Start 2P 14px, accent, spacing 4px |
+| `MkVibeSectionHeaderStyle` | TextBlock style | Segoe UI Variable Text 14px, accent, spacing 4px |
 | `MkVibeSidebarItemStyle` | RadioButton style | Active state + hover + focus |
 | `MkVibeCardCorner` | CornerRadius 8 | Card border radius chuẩn hybrid |
 
@@ -208,7 +208,7 @@
 |---|---|---|---|---|
 | S1 | Sidebar nav skeleton | Thêm sidebar trái, bind SelectedCategoryKey, migrate visibility | TB | 1-2h |
 | S2 | Card sections + icon | Wrap section trong Border, thêm icon mỗi row, subtitle | Thấp | 1h |
-| S3 | Vibe tokens + header | Press Start 2P header, accent sidebar active, radius token | Thấp | 30p |
+| S3 | Vibe tokens + header | Segoe UI Variable Text header, accent sidebar active, radius token | Thấp | 30p |
 | S4 | Info cards | Version, disk, Java, logs cards + services | TB | 2-3h |
 
 ---
