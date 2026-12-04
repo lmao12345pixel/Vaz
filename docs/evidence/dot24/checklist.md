@@ -51,13 +51,13 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 |---|---|
 | `f13f2ca` | 24.2 — sửa lỗi ảnh bị cắt đáy: cửa sổ nằm lọt ngoài màn hình (đo được clientOrigin 164,186 trên màn 1366x768) |
 | `bf72802` | 24.2 — thang chữ 5 bậc + hệ card phẳng (bo 8, viền 1px, bóng nhẹ khi rê chuột) |
+| `9835444` | 24.2 — gói bằng chứng + nâng bậc chữ nhỏ nhất lên 12px |
 
 ## Quyết định còn áp dụng khi làm tiếp
 
 - **Công tắc "Chỉ bản Release" mặc định BẬT ở CẢ HAI màn** (Tạo instance và Đổi phiên bản) — không có ngoại lệ.
 - Font: token `MkVibeUiFont` = `Segoe UI Variable Text, Segoe UI`.
 - Thang chữ: bậc nhỏ nhất **không dưới 12px** (Label và Caption cùng 12, khác weight).
-- Dải `TextBlock` 14/20/32 trong `WizardStep1Version.xaml` chỉ hiện khi `VAZ_FONT_PROBE=1` — xoá sau khi Master duyệt mục 12.
 - Hàng nút màn chi tiết bị cắt ("Insta…") là lỗi có sẵn từ trước đổi font, không phải do font — sửa khi làm lại trang chi tiết.
 - **Lưới thẻ phiên bản trong wizard bị cắt hàng thứ hai là lỗi CÓ SẴN** (đã thấy ở ảnh 15:59, trước 24.2). Nguyên nhân: `CreateInstanceDialog` khai `MaxHeight=720` trong khi client cửa sổ chỉ cao 692px. Sửa ở bước làm lại màn tạo instance (24.4).
 

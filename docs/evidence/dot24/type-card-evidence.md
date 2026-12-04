@@ -216,7 +216,7 @@ không phải hồi quy giao diện.
 | `04-accounts.png` | Accounts |
 | `05-settings.png` | Settings — vừa khít, không tràn |
 | `06-notification-center.png` | Trung tâm thông báo |
-| `07-wizard-step1.png` | Wizard bước 1 — lưới thẻ version (dải probe ẩn vì không đặt `VAZ_FONT_PROBE`) |
+| `07-wizard-step1.png` | Wizard bước 1 — lưới thẻ version (probe đã xoá) |
 | `window-size-smoke.txt` | Log hình học cửa sổ của hai lần chạy pass (19:17 / 19:18) |
 
 Hover card **không có ảnh tự động** — Master test tay (rê chuột vào thẻ instance:
@@ -231,8 +231,6 @@ nền sáng nhẹ + viền đổi màu).
 
 ## Việc CHƯA làm trong 24.2
 
-- Dải probe 14/20/32 vẫn còn trong `WizardStep1Version.xaml` (chỉ hiện khi
-  `VAZ_FONT_PROBE=1`) — **chờ Master kết luận mục 12** rồi mới xoá.
 - Chưa có bóng card thật (xem mục 2) — cân nhắc khi làm lại màn tạo instance.
 - Lưới thẻ phiên bản trong wizard vẫn bị cắt — lỗi có sẵn, để mục 24.4.
 - Hai màn trọng tâm (Tạo instance, Chi tiết instance) **chưa** dùng thang chữ mới —

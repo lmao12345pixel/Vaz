@@ -134,4 +134,4 @@ Cả 3 ảnh giống nhau → lỗi có sẵn từ trước, **không phải do 
 | UI smoke | 1/1 |
 | Font probe (`VAZ_FONT_PROBE=1`) | 1/1 |
 
-Dải `TextBlock` 14/20/32 trong `WizardStep1Version.xaml` chỉ hiện khi `VAZ_FONT_PROBE=1` — **xoá sau khi Master duyệt mục 12**.
+Dải `TextBlock` 14/20/32 trong `WizardStep1Version.xaml` và `FontProbeTests.cs` đã được xoá sau khi Master kết luận mục 12 Đạt (commit 24.2 probe removal). Số probe 1/1 ở trên là kết quả lịch sử của lần chạy trước khi xoá.

@@ -12,32 +12,6 @@
                        FontSize="13"
                        FontFamily="{ThemeResource MkVibeUiFont}"
                        Foreground="{ThemeResource MkVibeMutedTextBrush}" />
-
-            <!-- PROBE FONT (đợt 24.1b): dòng dấu ở 3 cỡ để loại trừ chuyện chữ bị cắt
-                 đáy ô nhập do thiếu glyph, không chỉ do chiều cao ô. Gỡ sau khi chụp. -->
-            <Border x:Name="FontProbeStrip"
-                    Margin="0,4,0,0"
-                    Padding="10,8"
-                    Visibility="Collapsed"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4">
-                <StackPanel Spacing="4">
-                    <TextBlock x:Name="FontProbe14"
-                               Text="Ắ Ề Ợ ữ Ặ Ỡ ằ ệ ộ"
-                               FontSize="14"
-                               FontFamily="{ThemeResource MkVibeUiFont}" />
-                    <TextBlock x:Name="FontProbe20"
-                               Text="Ắ Ề Ợ ữ Ặ Ỡ ằ ệ ộ"
-                               FontSize="20"
-                               FontFamily="{ThemeResource MkVibeUiFont}" />
-                    <TextBlock x:Name="FontProbe32"
-                               Text="Ắ Ề Ợ ữ Ặ Ỡ ằ ệ ộ"
-                               FontSize="32"
-                               FontFamily="{ThemeResource MkVibeUiFont}" />
-                </StackPanel>
-            </Border>
         </StackPanel>
 
         <!-- Search -->
