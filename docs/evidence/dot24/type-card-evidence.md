@@ -228,6 +228,8 @@ nền sáng nhẹ + viền đổi màu).
 |---|---|
 | `f13f2ca` | 24.2 — sửa lỗi ảnh bị cắt đáy (cửa sổ nằm lọt ngoài màn hình) |
 | `bf72802` | 24.2 — thang chữ 5 bậc + hệ card phẳng |
+| `9835444` | 24.2 — gói bằng chứng + nâng Caption lên 12px |
+| `22c6938` | 24.2 — xoá dải probe font + `FontProbeTests.cs` |
 
 ## Việc CHƯA làm trong 24.2
 

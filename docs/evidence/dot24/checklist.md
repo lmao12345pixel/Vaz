@@ -52,6 +52,7 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | `f13f2ca` | 24.2 — sửa lỗi ảnh bị cắt đáy: cửa sổ nằm lọt ngoài màn hình (đo được clientOrigin 164,186 trên màn 1366x768) |
 | `bf72802` | 24.2 — thang chữ 5 bậc + hệ card phẳng (bo 8, viền 1px, bóng nhẹ khi rê chuột) |
 | `9835444` | 24.2 — gói bằng chứng + nâng bậc chữ nhỏ nhất lên 12px |
+| `22c6938` | 24.2 — xoá dải probe font (XAML + code-behind + `FontProbeTests.cs`) |
 
 ## Quyết định còn áp dụng khi làm tiếp
 
