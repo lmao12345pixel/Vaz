@@ -1,0 +1,17 @@
+19:18:08.329 requested=1100x700 move=False frame=1100x700 client=1084x692 clientOrigin=34,56 OK
+19:18:10.529 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:10.530 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:12.014 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:12.015 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:15.789 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:15.790 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:22.283 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:22.283 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:24.441 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:24.441 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:25.952 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:25.952 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:54.371 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:54.372 win32 frame=1100x700 client=1084x692 clientOrigin=8,30
+19:18:57.312 requested=1100x700 move=True frame=1100x700 client=1084x692 clientOrigin=8,30 OK
+19:18:57.313 win32 frame=1100x700 client=1084x692 clientOrigin=8,30

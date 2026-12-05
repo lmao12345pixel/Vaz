@@ -1,0 +1,24 @@
+[probe-strip] tìm thấy dải TextBlock: KHÔNG
+[shot] wizard lưới version (trước khi gõ tìm kiếm)
+[textbox] gốc      = "Ắ Ề Ợ ữ Ặ Ỡ ằ ệ ộ"
+[textbox] nhập được= "Ắ Ề Ợ ữ Ặ Ỡ ằ ệ ộ"
+[textbox] khớp     = CÓ
+[textbox] độ dài   = gốc 17 / nhập 17
+[textbox] [0] nhập=Ắ (U+1EAE)  gốc=Ắ (U+1EAE)  =
+[textbox] [1] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [2] nhập=Ề (U+1EC0)  gốc=Ề (U+1EC0)  =
+[textbox] [3] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [4] nhập=Ợ (U+1EE2)  gốc=Ợ (U+1EE2)  =
+[textbox] [5] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [6] nhập=ữ (U+1EEF)  gốc=ữ (U+1EEF)  =
+[textbox] [7] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [8] nhập=Ặ (U+1EB6)  gốc=Ặ (U+1EB6)  =
+[textbox] [9] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [10] nhập=Ỡ (U+1EE0)  gốc=Ỡ (U+1EE0)  =
+[textbox] [11] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [12] nhập=ằ (U+1EB1)  gốc=ằ (U+1EB1)  =
+[textbox] [13] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [14] nhập=ệ (U+1EC7)  gốc=ệ (U+1EC7)  =
+[textbox] [15] nhập=  (U+0020)  gốc=  (U+0020)  =
+[textbox] [16] nhập=ộ (U+1ED9)  gốc=ộ (U+1ED9)  =
+[shot] phóng to ô nhập: C:\OptizimeProject\Vaz\docs\evidence\ui-smoke\20261204-155945\02-font-zoom-input.png
