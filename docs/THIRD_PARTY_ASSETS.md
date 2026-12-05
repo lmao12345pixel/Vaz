@@ -17,6 +17,8 @@ Forge `LICENSE.txt` — đều ở đúng commit ghi trong cột “Trang gốc�
 
 > **Sửa sai:** bản trước ghi Forge là “Minecraft Forge Public License 1.0” — sai.
 > `LICENSE.txt` của repo ghi LGPL 2.1 (không có ngoại lệ cho file ảnh).
+>
+> **Lưu ý:** giấy phép ở đây là license của repo nguồn; thương hiệu (logo, tên) có thể bị quản lý riêng.
 
 SHA-256 (đo 2026-12-04):
 

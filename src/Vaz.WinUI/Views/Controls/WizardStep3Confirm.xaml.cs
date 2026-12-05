@@ -240,9 +240,13 @@ public sealed partial class WizardStep3Confirm : UserControl
         // Ô logo là ô vuông 64px — không đủ rộng cho wordmark Forge (589×94).
         // Theo Master: chỗ nhỏ dùng chữ; wordmark chỉ dùng ở layout rộng (24.4).
         var isForge = string.Equals(loader, "Forge", StringComparison.OrdinalIgnoreCase);
-        LoaderLogo.Visibility = isForge ? Visibility.Collapsed : Visibility.Visible;
-        LoaderLogoText.Visibility = isForge ? Visibility.Visible : Visibility.Collapsed;
-        if (!isForge)
+        // Fabric trong repo chỉ có 52×56, không SVG/ảnh lớn → ô lớn hiện chữ như Forge.
+        var isFabric = string.Equals(loader, "Fabric", StringComparison.OrdinalIgnoreCase);
+        var useTextLogo = isForge || isFabric;
+        LoaderLogo.Visibility = useTextLogo ? Visibility.Collapsed : Visibility.Visible;
+        LoaderLogoText.Visibility = useTextLogo ? Visibility.Visible : Visibility.Collapsed;
+        LoaderLogoText.Text = isForge ? "FORGE" : isFabric ? "FABRIC" : "";
+        if (!useTextLogo)
         {
             LoaderLogo.Source = CreateLoaderImageSource(loader);
         }

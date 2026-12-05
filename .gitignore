@@ -35,3 +35,11 @@ test-results/
 playwright-report/
 blob-report/
 .playwright-mcp/
+
+# Root scratch outputs (junk txt; not source; does NOT ignore scripts/ or .agent/)
+build_result*.txt
+build_sln.txt
+git-status.txt
+search_output.txt
+launcher_search.txt
+restore_*.txt
