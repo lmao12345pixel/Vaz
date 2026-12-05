@@ -1,0 +1,13 @@
+{
+  "name": "vaz-check-runner",
+  "private": true,
+  "description": "Script runner for V.A.Z checks. Static checks need no Node install.",
+  "scripts": {
+    "check": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1",
+    "check:static": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1 -Scope static",
+    "check:all": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1 -Scope all",
+    "build": "dotnet build Vaz.sln",
+    "test": "dotnet test Vaz.sln",
+    "validate:agents": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate-agents.ps1"
+  }
+}

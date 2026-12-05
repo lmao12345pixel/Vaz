@@ -114,12 +114,16 @@ public sealed partial class ProjectDetailDialog : ContentDialog
         }
     }
 
-    private async void Retry_Click(object sender, RoutedEventArgs e)
+    private void Retry_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => Retry_ClickAsync(sender, e));
+
+    private async Task Retry_ClickAsync(object sender, RoutedEventArgs e)
     {
         await LoadAsync();
     }
 
-    private async void Install_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    private void Install_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args) => AsyncSafe.Fire(() => Install_ClickAsync(sender, args));
+
+    private async Task Install_ClickAsync(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
         if (_project == null)
         {

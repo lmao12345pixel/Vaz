@@ -1,0 +1,5 @@
+{
+  "parallelizeTestCollections": false,
+  "parallelizeTestMethods": false,
+  "longRunningTestSeconds": 600
+}

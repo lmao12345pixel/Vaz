@@ -1,4 +1,5 @@
 using System.Text.Json;
+using CmlLib.Core;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -12,7 +13,7 @@ namespace Vazer.Core.Tests;
 /// <summary>
 /// Phase 1.6 TASK3 + 1.7 TASK1: InstanceManager metadata round-trip without network.
 /// CreateFabric/CreateVanilla require network (Mojang/Fabric APIs) and are NOT
-/// covered here. NeoForge goes through injectable <see cref="INeoForgeInstallerService"/>.
+/// covered here. NeoForge goes through injectable <see cref="INeoForgeInstaller"/>.
 /// </summary>
 public sealed class InstanceManagerTests : IDisposable
 {
@@ -27,13 +28,18 @@ public sealed class InstanceManagerTests : IDisposable
         _manager = new InstanceManager(
             NullLogger<InstanceManager>.Instance,
             options,
-            new FakeHttpClientFactory());
+            new FakeHttpClientFactory(),
+            CreateLauncher());
     }
 
     public void Dispose()
     {
         try { Directory.Delete(_tempRoot, true); } catch { }
     }
+
+    private static MinecraftLauncher CreateLauncher()
+        => new MinecraftLauncher(new MinecraftPath(Path.Combine(
+            Path.GetTempPath(), "upco-mc-inst-tests", "launcher-home")));
 
     private async Task SeedInstanceAsync(string id, string name = "Test", string mc = "1.21.1")
     {
@@ -102,6 +108,30 @@ public sealed class InstanceManagerTests : IDisposable
     }
 
     [Fact]
+    public void RequireLoaderVersion_Null_Throws_With_Minecraft_Version()
+    {
+        var ex = Assert.Throws<InvalidOperationException>(
+            () => InstanceManager.RequireLoaderVersion(null, "1.21.1"));
+
+        ex.Message.Should().Contain("1.21.1");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void RequireLoaderVersion_Blank_Throws(string loaderVersion)
+    {
+        Assert.Throws<InvalidOperationException>(
+            () => InstanceManager.RequireLoaderVersion(loaderVersion, "1.21.1"));
+    }
+
+    [Fact]
+    public void RequireLoaderVersion_Valid_Returns_Value()
+    {
+        InstanceManager.RequireLoaderVersion("0.15.11", "1.21.1").Should().Be("0.15.11");
+    }
+
+    [Fact]
     public async Task CreateNeoForgeAsync_Uses_Service_And_Writes_Metadata()
     {
         var fake = new FakeNeoForgeService { Version = "21.1.169" };
@@ -111,6 +141,7 @@ public sealed class InstanceManagerTests : IDisposable
             Microsoft.Extensions.Logging.Abstractions.NullLogger<InstanceManager>.Instance,
             options,
             new FakeHttpClientFactory(),
+            CreateLauncher(),
             fake);
 
         var inst = await manager.CreateNeoForgeAsync("My NeoForge", "1.21.1");
@@ -135,6 +166,7 @@ public sealed class InstanceManagerTests : IDisposable
             Microsoft.Extensions.Logging.Abstractions.NullLogger<InstanceManager>.Instance,
             options,
             new FakeHttpClientFactory(),
+            CreateLauncher(),
             fake);
 
         var inst = await manager.CreateNeoForgeAsync("Pinned", "1.21.1", "21.1.72");
@@ -144,7 +176,7 @@ public sealed class InstanceManagerTests : IDisposable
         fake.Installed.Should().HaveCount(1);
     }
 
-    private sealed class FakeNeoForgeService : INeoForgeInstallerService
+    private sealed class FakeNeoForgeService : INeoForgeInstaller
     {
         public string Version { get; set; } = "21.1.169";
         public int ResolveCalls { get; private set; }

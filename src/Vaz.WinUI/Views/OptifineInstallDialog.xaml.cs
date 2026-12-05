@@ -87,9 +87,11 @@ public sealed partial class OptifineInstallDialog : ContentDialog
     private void ReleaseCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) =>
         InstallCatalogBtn.IsEnabled = !IsBusyNow && ReleaseCombo.SelectedItem is ReleaseRow;
 
-    private async void RetryCatalog_Click(object sender, RoutedEventArgs e) => await LoadCatalogAsync();
+    private void RetryCatalog_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(LoadCatalogAsync);
 
-    private async void InstallCatalog_Click(object sender, RoutedEventArgs e)
+    private void InstallCatalog_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => InstallCatalog_ClickAsync(sender, e));
+
+    private async Task InstallCatalog_ClickAsync(object sender, RoutedEventArgs e)
     {
         if (ReleaseCombo.SelectedItem is not ReleaseRow row) return;
         await RunInstallAsync(progress => _vm.InstallOptifineAsync(row.Release, progress));
@@ -108,7 +110,9 @@ public sealed partial class OptifineInstallDialog : ContentDialog
     private static bool IsValidOptifineUrl(string url) =>
         url.StartsWith("https://optifine.net/", StringComparison.OrdinalIgnoreCase);
 
-    private async void InstallUrl_Click(object sender, RoutedEventArgs e)
+    private void InstallUrl_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => InstallUrl_ClickAsync(sender, e));
+
+    private async Task InstallUrl_ClickAsync(object sender, RoutedEventArgs e)
     {
         var url = UrlBox.Text?.Trim() ?? string.Empty;
         if (!IsValidOptifineUrl(url)) return;

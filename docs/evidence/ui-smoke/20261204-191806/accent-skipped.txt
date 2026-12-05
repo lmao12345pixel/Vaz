@@ -1,0 +1,4 @@
+Đổi accent bị bỏ qua vì UIA không thấy mục (ListView ảo hóa).
+Master kiểm tra accent bằng tay: Settings → Giao diện → bấm màu.
+Chi tiết: Xunit.Sdk.XunitException: Không tìm thấy mục accent 'Rose' (đã cuộn 12 lần — ListView ảo hóa).
+   at Vaz.UiTests.UiFeatureTests.Zzz_Theme_And_Accent_Change() in C:\OptizimeProject\Vaz\tests\Vaz.UiTests\UiFeatureTests.cs:line 75

@@ -1,7 +1,10 @@
+using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Vaz.WinUI.Helpers;
+using Vaz.WinUI.Messages;
 using Vaz.WinUI.ViewModels;
 
 namespace Vaz.WinUI.Views;
@@ -16,18 +19,7 @@ public sealed partial class InstancesPage : Page
             .GetRequiredService<InstancesViewModel>();
         InitializeComponent();
 
-        ViewModel.RequireAccountAction = async () =>
-        {
-            var dialog = new ContentDialog
-            {
-                XamlRoot = XamlRoot,
-                Title = "Chưa có tài khoản",
-                Content = "Vui lòng chọn hoặc thêm tài khoản ở trang Accounts trước khi khởi chạy.",
-                CloseButtonText = "Đóng",
-                DefaultButton = ContentDialogButton.Close
-            };
-            await dialog.ShowAsync();
-        };
+        Unloaded += (s, e) => ViewModel.Dispose();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -36,26 +28,111 @@ public sealed partial class InstancesPage : Page
         _ = ViewModel.LoadCommand.ExecuteAsync(null);
     }
 
-    private async void NewInstance_Click(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// B1 Staggered Entrance: khi GridView load xong, mỗi card trượt lên + fade-in
+    /// với delay 40ms/card. Tôn trọng Reduce Motion + GPU tier.
+    /// </summary>
+    private void InstanceGrid_Loaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not GridView gridView) return;
+        if (AppThemeManager.IsReduceMotion) return;
+
+        // Delay nhẹ để GridView render xong items
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            var index = 0;
+            foreach (var item in gridView.Items)
+            {
+                if (gridView.ContainerFromItem(item) is FrameworkElement container)
+                {
+                    UiAnimationHelper.RunStaggeredEntrance(container, delayMs: index * 40);
+                    index++;
+                    // Cap at 12 items to avoid excessive Storyboard allocations
+                    if (index >= 12) break;
+                }
+            }
+        });
+    }
+
+    /// <summary>
+    /// B2 Card Hover Lift: attach hover animation cho mỗi card container.
+    /// </summary>
+    private void InstanceGrid_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.InRecycleQueue)
+        {
+            // Detach khi recycle để tránh leak
+            if (args.ItemContainer is FrameworkElement recycled)
+            {
+                recycled.PointerEntered -= Card_PointerEntered;
+                recycled.PointerExited -= Card_PointerExited;
+            }
+            return;
+        }
+
+        if (args.ItemContainer is FrameworkElement container)
+        {
+            container.PointerEntered += Card_PointerEntered;
+            container.PointerExited += Card_PointerExited;
+        }
+    }
+
+    private void Card_PointerEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && !AppThemeManager.IsReduceMotion)
+        {
+            UiAnimationHelper.AnimateCardHover(fe, isHovered: true);
+        }
+    }
+
+    private void Card_PointerExited(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && !AppThemeManager.IsReduceMotion)
+        {
+            UiAnimationHelper.AnimateCardHover(fe, isHovered: false);
+        }
+    }
+
+    private void NewInstance_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => NewInstance_ClickAsync(sender, e));
+
+    private async Task NewInstance_ClickAsync(object sender, RoutedEventArgs e)
     {
         var vm = ((App)Application.Current).Services
             .GetRequiredService<CreateInstanceViewModel>();
         var dialog = new CreateInstanceDialog(vm) { XamlRoot = XamlRoot };
         var result = await dialog.ShowAsync();
-        if (result == ContentDialogResult.Primary && dialog.CreatedInstanceId != null)
-            _ = ViewModel.LoadCommand.ExecuteAsync(null);
+        // Wizard không dùng nút Primary — chỉ cần CreatedInstanceId != null để refresh danh sách.
+        if (dialog.CreatedInstanceId != null)
+        {
+            await ViewModel.LoadCommand.ExecuteAsync(null);
+            ViewModel.SetActiveTarget(dialog.CreatedInstanceId);
+            WeakReferenceMessenger.Default.Send(new InstancesChangedMessage());
+        }
     }
 
     private void Instance_Click(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem is InstanceCardItem card)
+        {
+            ViewModel.SetActiveTarget(card.Id);
             NavigateToDetail(card.Id);
+        }
     }
 
     private void Edit_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement fe && fe.DataContext is InstanceCardItem card)
-            NavigateToDetail(card.Id);
+        if (sender is FrameworkElement fe)
+        {
+            var card = fe.DataContext as InstanceCardItem ?? (fe.Tag is string tag ? ViewModel.Instances.FirstOrDefault(i => i.Id == tag) : null);
+            if (card != null)
+            {
+                NavigateToDetail(card.Id);
+            }
+            else if (ViewModel.Instances.Count > 0)
+            {
+                NavigateToDetail(ViewModel.Instances[0].Id);
+            }
+        }
     }
 
     private void Play_Click(object sender, RoutedEventArgs e)
@@ -63,6 +140,14 @@ public sealed partial class InstancesPage : Page
         if (sender is FrameworkElement fe && fe.DataContext is InstanceCardItem card)
         {
             _ = ViewModel.PlayCommand.ExecuteAsync(card);
+        }
+    }
+
+    private void CardFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.DataContext is InstanceCardItem card)
+        {
+            InstancesViewModel.OpenFolder(card);
         }
     }
 
@@ -90,7 +175,9 @@ public sealed partial class InstancesPage : Page
         InstancesViewModel.OpenFolder(FindCard(sender));
     }
 
-    private async void ContextDelete_Click(object sender, RoutedEventArgs e)
+    private void ContextDelete_Click(object sender, RoutedEventArgs e) => AsyncSafe.Fire(() => ContextDelete_ClickAsync(sender, e));
+
+    private async Task ContextDelete_ClickAsync(object sender, RoutedEventArgs e)
     {
         var card = FindCard(sender);
         if (card == null) return;
@@ -113,8 +200,20 @@ public sealed partial class InstancesPage : Page
 
     private void NavigateToDetail(string instanceId)
     {
-        var frame = ((App.MainWindow?.Content as NavigationView)
-            ?.Content as Frame) ?? Frame;
-        frame.Navigate(typeof(InstanceDetailPage), instanceId);
+        try
+        {
+            var logPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Vazer", "nav_log.txt");
+            System.IO.File.AppendAllText(logPath, $"NavigateToDetail called for {instanceId}\n");
+        }
+        catch { }
+
+        if (App.MainWindow is MainWindow mw)
+        {
+            mw.NavigateTo(typeof(InstanceDetailPage), instanceId);
+        }
+        else
+        {
+            Frame?.Navigate(typeof(InstanceDetailPage), instanceId);
+        }
     }
 }

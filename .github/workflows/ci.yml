@@ -2,7 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    # Moi nhanh deu duoc gac: nhanh lam viec (feat/*, fix/*...) cung phai qua
+    # build + test. Bo qua demo/*, gh-readonly-pages/* (GitHub action sinh ra).
+    branches-ignore:
+      - 'demo/**'
+      - 'gh-readonly-queue/**'
   pull_request:
   workflow_dispatch:
 
@@ -47,7 +51,7 @@ jobs:
       - name: Verify test count
         shell: pwsh
         env:
-          MIN_TESTS: '119'
+          MIN_TESTS: '460'
         run: |
           $trx = Get-ChildItem -Path tests -Recurse -Filter '*.trx' -ErrorAction SilentlyContinue
           if (-not $trx) {

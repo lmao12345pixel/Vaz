@@ -4,6 +4,10 @@
     <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
     <RootNamespace>Vaz.WinUI</RootNamespace>
     <AssemblyName>Vaz.WinUI</AssemblyName>
+    <!-- Release v0.19.0. Unpackaged app: app.manifest carries the identity version. -->
+    <Version>0.19.0</Version>
+    <AssemblyVersion>0.19.0.0</AssemblyVersion>
+    <FileVersion>0.19.0.0</FileVersion>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
     <!-- Unpackaged self-contained vẫn cần MSIX tooling cho logic nạp resource (tránh crash 0xC000027B khi khởi động). -->
@@ -24,6 +28,8 @@
     <LangVersion>latest</LangVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <NoWarn>$(NoWarn);CS1591;MC1000</NoWarn>
+    <!-- Cổng chất lượng: cảnh báo mới không được lọt. Bật sau khi dọn hết VSTHRD (P0.1). -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,6 +39,7 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.1" />
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="17.11.20" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
@@ -41,5 +48,10 @@
 
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**\*.png;Assets\**\*.webp;Assets\**\*.jpg" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\**\*.ttf" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
