@@ -158,8 +158,7 @@ version (giữ nguyên).
 
 1. Nền: font (bỏ pixel font) + thang chữ + hệ card. — **xong 24.1 / 24.2**
 2. Icon loader chính thức. — **xong 24.3**
-3. Sửa chuỗi "1.21.x" cứng ở `InstanceDetailPage.xaml:1217`. — **để 24.6**
-4. Light theme.
-5. Màn tạo instance (1 màn, 2 cột) + chế độ Đổi phiên bản.
-6. Trạng thái cài: Đang cài → Lỗi/Chưa hoàn tất → Cài tiếp (dùng chung 2 lối vào).
-7. Trang chi tiết (scroll 1 trang, 3 khối gập được, hero 1 nút + menu "⋯").
+3. **24.4** Màn tạo instance (1 màn, 2 cột) + chế độ Đổi phiên bản. Chỉ bước A–D + G; nghiệm thu mục 1,2,4,5,8,10,13. (Nhãn commit `dbef3d4` `24.3b`; `24.4` chưa bắt đầu.)
+4. **24.5** Trạng thái cài: Đang cài → Lỗi/Chưa hoàn tất → Cài tiếp (dùng chung 2 lối vào). E–F.
+5. **24.6** Trang chi tiết (scroll 1 trang, 3 khối gập được, hero 1 nút + menu "⋯"); hero-only `Chơi`, ẩn nút `CHƠI` thanh dưới; sửa chuỗi `"1.21.x"` cứng ở `InstanceDetailPage.xaml`. 
+6. **24.7** Light theme. (Master đồng ý ghi thêm; chưa làm.)
