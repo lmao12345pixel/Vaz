@@ -24,7 +24,7 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | 10 | Gạt Release rồi đóng mở app → giữ nguyên; xóa settings.json → mặc định bật | ☐ |
 | 11 | Ngắt mạng ở trang chi tiết → banner + "Thử lại"; bật mạng, Thử lại → xong | ☐ |
 | 12 | Mọi màn một font; chữ có dấu tiếng Việt đủ, không bị cắt | ☑ Master kết luận: Đạt |
-| 13 | Đổi phiên bản: không ô tên, nút "Đổi phiên bản", version hiện tại nhãn "Đang dùng"; world/mods còn nguyên; dialog cũ không còn | ☐ |
+| 13 | Đổi phiên bản: không ô tên, nút "Đổi phiên bản", version hiện tại nhãn "Đang dùng"; **mặc định giữ nguyên mods và world; chỉ xoá mods khi chọn Xoá** + hộp xác nhận ghi rõ số mods sẽ bị xoá; dialog cũ không còn | ☐ |
 | 14 | Gập Mods rồi vào lại hoặc đóng mở app → mọi khối mở | ☐ |
 
 ## Trạng thái các mục đã thi
@@ -73,7 +73,9 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 - **Công tắc "Chỉ bản Release" mặc định BẬT ở CẢ HAI màn** (Tạo instance và Đổi phiên bản) — không có ngoại lệ.
 - Font: token `MkVibeUiFont` = `Segoe UI Variable Text, Segoe UI`.
 - Thang chữ: bậc nhỏ nhất **không dưới 12px** (Label và Caption cùng 12, khác weight).
+- **24.4 known limitation:** cài lỗi sau khi ghi instance sẽ để lại instance không chơi được cho đến 24.5.
 - **Nghiệm thu 24.4: `FontSize="(9|10|11)"` = 0 ở các file của 2 màn; toàn app không tăng quá 75.** Hiện có 75 occurrences pre-existing; phải không tăng và xử lý trong 2 màn.
+- **accent: Master test tay, UI smoke 5/5 có phần bỏ qua** (accent-skipped.txt; accentSwitched không bị assert). 
 - **UI smoke chập chờn: lần 1 hỏng, chạy lại qua, 2 lần liên tiếp, 2 test khác nhau** (wizard manifest và `Zzz_Theme_And_Accent_Change`). Không điều tra trong đợt 24.
 - Hàng nút màn chi tiết bị cắt ("Insta…") là lỗi có sẵn từ trước đổi font, không phải do font — sửa khi làm lại trang chi tiết.
 - **Lưới thẻ phiên bản trong wizard bị cắt hàng thứ hai là lỗi CÓ SẴN** (đã thấy ở ảnh 15:59, trước 24.2). Nguyên nhân: `CreateInstanceDialog` khai `MaxHeight=720` trong khi client cửa sổ chỉ cao 692px. Sửa ở bước làm lại màn tạo instance (24.4).
