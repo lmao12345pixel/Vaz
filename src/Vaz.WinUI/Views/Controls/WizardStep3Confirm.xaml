@@ -54,14 +54,20 @@
                                Stretch="Uniform"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center" />
-                        <TextBlock x:Name="LoaderLogoText"
-                                   Text="FORGE"
-                                   FontSize="20"
-                                   FontWeight="SemiBold"
-                                   CharacterSpacing="80"
-                                   Visibility="Collapsed"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
+                        <!-- Chữ co theo ô 64px (FORGE 69.7px, FABRIC 74.7px ở cỡ 20) —
+                             Viewbox thu nhỏ để không bị cắt. -->
+                        <Viewbox x:Name="LoaderLogoTextView"
+                                 MaxWidth="56" MaxHeight="56"
+                                 Stretch="Uniform"
+                                 Visibility="Collapsed"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center">
+                            <TextBlock x:Name="LoaderLogoText"
+                                       Text="FORGE"
+                                       FontSize="20"
+                                       FontWeight="SemiBold"
+                                       CharacterSpacing="80" />
+                        </Viewbox>
                     </Grid>
                 </Border>
 

@@ -244,7 +244,7 @@ public sealed partial class WizardStep3Confirm : UserControl
         var isFabric = string.Equals(loader, "Fabric", StringComparison.OrdinalIgnoreCase);
         var useTextLogo = isForge || isFabric;
         LoaderLogo.Visibility = useTextLogo ? Visibility.Collapsed : Visibility.Visible;
-        LoaderLogoText.Visibility = useTextLogo ? Visibility.Visible : Visibility.Collapsed;
+        LoaderLogoTextView.Visibility = useTextLogo ? Visibility.Visible : Visibility.Collapsed;
         LoaderLogoText.Text = isForge ? "FORGE" : isFabric ? "FABRIC" : "";
         if (!useTextLogo)
         {

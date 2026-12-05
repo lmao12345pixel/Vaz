@@ -66,6 +66,7 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | Commit | Nội dung |
 |---|---|
 | `3aa04d0` | 24.3 — icon loader chính thức (Fabric, Quilt, NeoForge; Forge dùng chữ) |
+| `dbef3d4` | 24.3b — Fabric ô lớn dùng chữ (message commit ghi "24.4: Fabric…" nhưng thuộc 24.3) |
 
 ## Quyết định còn áp dụng khi làm tiếp
 
@@ -73,6 +74,7 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 - Font: token `MkVibeUiFont` = `Segoe UI Variable Text, Segoe UI`.
 - Thang chữ: bậc nhỏ nhất **không dưới 12px** (Label và Caption cùng 12, khác weight).
 - **Nghiệm thu 24.4: `FontSize="(9|10|11)"` = 0 ở các file của 2 màn; toàn app không tăng quá 75.** Hiện có 75 occurrences pre-existing; phải không tăng và xử lý trong 2 màn.
+- **UI smoke chập chờn: lần 1 hỏng, chạy lại qua, 2 lần liên tiếp, 2 test khác nhau** (wizard manifest và `Zzz_Theme_And_Accent_Change`). Không điều tra trong đợt 24.
 - Hàng nút màn chi tiết bị cắt ("Insta…") là lỗi có sẵn từ trước đổi font, không phải do font — sửa khi làm lại trang chi tiết.
 - **Lưới thẻ phiên bản trong wizard bị cắt hàng thứ hai là lỗi CÓ SẴN** (đã thấy ở ảnh 15:59, trước 24.2). Nguyên nhân: `CreateInstanceDialog` khai `MaxHeight=720` trong khi client cửa sổ chỉ cao 692px. Sửa ở bước làm lại màn tạo instance (24.4).
 
