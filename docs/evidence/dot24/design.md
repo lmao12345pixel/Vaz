@@ -56,9 +56,20 @@
 
 ### Trạng thái sau khi bấm Tạo (E4, F1, F3)
 
+**Master chốt:**
+
+1. Bấm **Tạo** hợp lệ → **tạo instance ngay** + mở trang chi tiết với **"Đang cài…"**. Không chờ cài xong mới mở trang chi tiết.
+2. **Mọi lỗi cài** hiện **banner + "Thử lại"** ở trang chi tiết. Không quay về màn tạo khi lỗi xảy ra sau khi instance đã được ghi.
+3. Chỉ lỗi xảy ra **trước khi instance được ghi** thì ở lại màn tạo + giữ dữ liệu đã nhập. Lỗi trước khi ghi: **tên sai**, **không lấy được danh sách version**, **không ghi được thư mục**.
+
 ```
-Đang cài → (xong) → tự mở trang chi tiết instance mới
-         → (lỗi)  → ở lại màn tạo, giữ nguyên dữ liệu đã nhập
+Bấm Tạo hợp lệ → instance đã ghi → mở trang chi tiết + "Đang cài…"
+               → xong → trang chi tiết (Chơi bật)
+               → lỗi cài → trang chi tiết + banner + "Thử lại"
+
+Lỗi trước khi instance được ghi:
+   tên sai | không lấy được danh sách version | không ghi được thư mục
+   → ở lại màn tạo + giữ nguyên dữ liệu đã nhập
 ```
 
 - Trang chi tiết hiện **"Đang cài…"** + tiến độ; **nút Chơi tắt** đến khi xong.
@@ -66,7 +77,7 @@
 - File đang tải để dạng tạm; **"Cài tiếp" chỉ tải file thiếu/hỏng**, không tải lại từ đầu.
 - Đóng app lúc đang cài → hỏi **"Thoát (tạm dừng cài) / Ở lại"**.
 - Instance chưa hoàn tất: nhãn rõ, Chơi tắt, vẫn xóa được trong menu "⋯".
-- Lỗi khi đang ở trang chi tiết → **banner + "Thử lại" tại chỗ**, nói nguyên nhân bằng tiếng thường
+- **Mọi lỗi cài** khi đang ở trang chi tiết → **banner + "Thử lại" tại chỗ**, nói nguyên nhân bằng tiếng thường
   (mất mạng / đầy ổ đĩa / file hỏng) + xác nhận dữ liệu còn.
 - "Thử lại" và "Cài tiếp" **dùng chung một cơ chế**: Đang cài → Lỗi/Chưa hoàn tất → Cài tiếp.
 
@@ -112,7 +123,7 @@
   trạng thái rỗng, không tự gập.
 - Menu **"⋯"** thứ tự: Mở thư mục · Sửa · Nhân bản · ─ · **Xóa (đỏ, cuối)**.
   Xóa luôn hỏi xác nhận, ghi rõ tên instance và cảnh báo mất world/save.
-- Hero chỉ **một nút chính** (Chơi). Nút phụ nằm trong "⋯".
+- Hero chỉ **một nút chính** (Chơi). Nút phụ nằm trong "⋯". **Trang chi tiết ẩn nút CHƠI ở thanh dưới; nút Chơi trong hero là nút duy nhất.**
 
 ## 3. Font (F4)
 

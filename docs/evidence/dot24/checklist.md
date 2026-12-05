@@ -15,14 +15,14 @@ Font đổi ở token chung (toàn app) vì là token dùng chung.
 | 1 | Kéo cửa sổ hẹp → chuyển 1 cột, vẫn thấy nút Tạo | ☐ |
 | 2 | Có instance "ABC", gõ "abc " → báo đỏ, có link, nút Tạo tắt | ☐ |
 | 3 | Tạo xong vào chi tiết, thấy "Đang cài…", Chơi tắt rồi tự bật | ☐ |
-| 4 | Ngắt mạng khi tạo → ở lại màn tạo, dữ liệu còn nguyên | ☐ |
+| 4 | Bấm Tạo hợp lệ → tạo instance ngay + mở chi tiết "Đang cài…"; mọi lỗi cài → banner + "Thử lại" ở trang chi tiết. Chỉ lỗi trước khi instance được ghi (tên sai, không lấy được danh sách version, không ghi được thư mục) → ở lại màn tạo, dữ liệu còn nguyên | ☐ |
 | 5 | Bật công tắc Release, tìm snapshot → thấy "N bản bị ẩn" | ☐ |
 | 6 | Mods trên 50 mục vẫn nhảy tới được Resource Packs và Shaders | ☐ |
 | 7 | Menu "⋯": Xóa cuối, màu đỏ, hỏi xác nhận | ☐ |
 | 8 | Rê chuột hoặc Tab vào thẻ version → hiện ngày | ☐ |
 | 9 | Đang cài thì đóng app (và kill Task Manager) → mở lại "Chưa hoàn tất" + "Cài tiếp", Chơi tắt; Cài tiếp không tải lại file đã đủ | ☐ |
 | 10 | Gạt Release rồi đóng mở app → giữ nguyên; xóa settings.json → mặc định bật | ☐ |
-| 11 | Ngắt mạng ở trang chi tiết → banner + "Thử lại"; bật mạng, Thử lại → xong | ☐ |
+| 11 | Mọi lỗi cài ở trang chi tiết → banner + "Thử lại"; dữ liệu còn; "Thử lại"/"Cài tiếp" dùng chung; trang chi tiết ẩn nút CHƠI ở thanh dưới, nút Chơi trong hero là nút duy nhất | ☐ |
 | 12 | Mọi màn một font; chữ có dấu tiếng Việt đủ, không bị cắt | ☑ Master kết luận: Đạt |
 | 13 | Đổi phiên bản: không ô tên, nút "Đổi phiên bản", version hiện tại nhãn "Đang dùng"; world/mods còn nguyên; dialog cũ không còn | ☐ |
 | 14 | Gập Mods rồi vào lại hoặc đóng mở app → mọi khối mở | ☐ |
